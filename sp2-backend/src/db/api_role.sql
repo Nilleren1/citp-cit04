@@ -45,25 +45,42 @@ GRANT USAGE ON SCHEMA public TO movinator_api;
 -- ---------------------------------------------------------------------
 -- 2. IMDB data: read only
 -- ---------------------------------------------------------------------
-GRANT SELECT ON
-    title, genre, title_genre, person, profession, person_profession,
-    worked_on, episode, word_index, title_word, alt_title, word_weight,
-    title_person
-TO movinator_api;
+GRANT
+SELECT
+    ON title,
+    genre,
+    title_genre,
+    person,
+    profession,
+    person_profession,
+    worked_on,
+    episode,
+    word_index,
+    title_word,
+    alt_title,
+    word_weight,
+    title_person TO movinator_api;
 
 -- rate() and delete_rating() update a title's average rating and vote count
 -- (1-D.3). Only these two columns may be changed, nothing else in title.
 GRANT UPDATE (averagerating, numvotes) ON title TO movinator_api;
 
 -- Name ratings (1-D.7) are recalculated when a rating changes.
-GRANT SELECT, INSERT, UPDATE, DELETE ON name_rating TO movinator_api;
+GRANT SELECT, INSERT , UPDATE, DELETE ON name_rating TO movinator_api;
 
 -- ---------------------------------------------------------------------
 -- 3. Framework data: read and write
 -- ---------------------------------------------------------------------
-GRANT SELECT, INSERT, UPDATE, DELETE ON
-    app_user, bookmark_person, bookmark_title, rating, search_history
-TO movinator_api;
+GRANT
+SELECT,
+INSERT
+,
+UPDATE,
+DELETE ON app_user,
+bookmark_person,
+bookmark_title,
+rating,
+search_history TO movinator_api;
 
 -- The ids of app_user and search_history come from identity sequences.
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO movinator_api;
