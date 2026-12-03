@@ -1,15 +1,7 @@
-import "./App.css";
+import TitlesPage from './pages/TitlesPage.tsx';
 
 function App() {
-  return (
-    <>
-      <section id="center">
-        <h1>Movinator</h1>
-      </section>
-
-      <section id="spacer"></section>
-    </>
-  );
+  return <TitlesPage />;
 }
 
 export default App;
