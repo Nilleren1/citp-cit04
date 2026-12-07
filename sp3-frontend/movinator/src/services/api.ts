@@ -34,25 +34,44 @@ async function toApiError(res: Response): Promise<ApiError> {
   }
 }
 
-/** GET a path ("/titles?limit=10") or a full url from the API, and return the JSON body. */
-export async function apiGet<T>(pathOrUrl: string): Promise<T> {
+const TOKEN_KEY = 'token';
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+async function request<T>(method: string, pathOrUrl: string, body?: unknown): Promise<T> {
   const url = toUrl(pathOrUrl);
+  const headers: Record<string, string> = {};
+  const token = tokenStore.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let res: Response;
   try {
-    res = await fetch(url);
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch (err) {
-    // The browser also ends up here when CORS blocks the response.
     throw new Error('Could not reach the server. Is the backend running?', { cause: err });
   }
 
-  // fetch does not throw on 404, 500 and so on.
   if (!res.ok) throw await toApiError(res);
+  if (res.status === 204) return undefined as T;
 
   try {
-    // The shape is not checked: we trust our own backend to return what types.ts says.
     return (await res.json()) as T;
   } catch (err) {
     throw new Error('The server sent a response that could not be read.', { cause: err });
   }
 }
+
+export const apiGet = <T>(path: string) => request<T>('GET', path);
+export const apiPost = <T>(path: string, body?: unknown) => request<T>('POST', path, body);
+export const apiPut = <T>(path: string, body?: unknown) => request<T>('PUT', path, body);
+export const apiPatch = <T>(path: string, body?: unknown) => request<T>('PATCH', path, body);
+export const apiDelete = (path: string) => request<void>('DELETE', path);
