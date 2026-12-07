@@ -80,6 +80,10 @@
             "updatedAt": "2026-10-05 12:22:10.046711+02"
         }
     },
+    "PersonPhoto": {
+        "url": "http://localhost:3000/persons/nm0000206/photo",
+        "image": "https://image.tmdb.org/t/p/w185/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg"
+    },
     "PersonPage": {
         "url": "http://localhost:3000/persons?limit=20&offset=0",
         "items": [

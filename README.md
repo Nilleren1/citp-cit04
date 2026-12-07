@@ -110,6 +110,7 @@ Optional settings:
 | `PORT` | `3000` | The port the API listens on |
 | `BASE_URL` | `http://localhost:PORT` | The address used in the urls in responses |
 | `CORS_ORIGIN` | `http://localhost:5173` | The frontend origins allowed to call the API, comma-separated |
+| `TMDB_API_KEY` | none | TMDB v3 API key, for the person photos in `GET /persons/:nconst/photo` ([get one here](https://www.themoviedb.org/settings/api)). Without it that endpoint answers 500 and the frontend shows a placeholder |
 
 ### 3. Install and start
 
