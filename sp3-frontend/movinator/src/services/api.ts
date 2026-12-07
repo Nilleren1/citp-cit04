@@ -23,6 +23,15 @@ function toUrl(pathOrUrl: string): string {
   return API_URL + pathOrUrl;
 }
 
+export function withQuery(path: string, params: Record<string, string | number | undefined> = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  const s = query.toString();
+  return s ? `${path}?${s}` : path;
+}
+
 async function toApiError(res: Response): Promise<ApiError> {
   const fallback = `The server answered with an error (${res.status}).`;
   try {
