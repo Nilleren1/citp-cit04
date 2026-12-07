@@ -1,7 +1,8 @@
-import TitlesPage from './pages/TitlesPage.tsx';
+import PersonPage from "./pages/PersonPage.tsx";
+//import TitlesPage from "./pages/TitlePage.tsx";
 
 function App() {
-  return <TitlesPage />;
+  return <PersonPage />;
 }
 
 export default App;

@@ -22,6 +22,31 @@ export interface TitleSummaryDto {
   averageRating: number | null;
 }
 
+/** A person in a list (an item in GET /persons). */
+export interface PersonSummaryDto {
+  url: string;
+  name: string;
+  professions: string[];
+}
+
+/** A person's rating: the vote-weighted average of their titles' ratings (name_rating, D7). */
+export interface PersonRatingDto {
+  rating: number;
+  numVotes: number;
+  numTitles: number;
+  updatedAt: string;
+}
+
+/** GET /persons/:nconst. */
+export interface PersonDto {
+  url: string;
+  name: string;
+  birthYear: number | null;
+  deathYear: number | null;
+  professions: string[];
+  rating: PersonRatingDto | null;
+}
+
 /** The body of every error response. */
 export interface ApiErrorBody {
   status: number;
