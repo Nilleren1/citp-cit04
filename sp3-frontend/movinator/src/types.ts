@@ -47,6 +47,12 @@ export interface PersonDto {
   rating: PersonRatingDto | null;
 }
 
+/** GET /persons/:nconst/photo. image is the url of the photo at TMDB, or null if TMDB has none. */
+export interface PersonPhotoDto {
+  url: string;
+  image: string | null;
+}
+
 /** The body of every error response. */
 export interface ApiErrorBody {
   status: number;

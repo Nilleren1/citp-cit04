@@ -1,8 +1,11 @@
-// /persons: browse, search, one person, their co-players and the words of their titles.
+// /persons: browse, search, one person, their photo, their co-players and the words of their titles.
 
 import { Router, type Request } from 'express';
 import * as personData from '../data/persons.js';
-import { toCoPlayerDto, toPersonDto, toPersonSummaryDto, toPersonWordDto } from '../dto/persons.js';
+import * as photos from '../data/photos.js';
+import {
+  toCoPlayerDto, toPersonDto, toPersonPhotoDto, toPersonSummaryDto, toPersonWordDto,
+} from '../dto/persons.js';
 import { BASE_URL } from '../config.js';
 import { buildPage } from '../helpers/page.js';
 import { queryFields, queryText } from '../helpers/query.js';
@@ -60,6 +63,27 @@ persons.get('/:nconst', async (req, res) => {
   res.json(toPersonDto(person, BASE_URL));
 });
 
+// The person's photo. The server asks TMDB, so the TMDB key is never sent to the browser.
+persons.get('/:nconst/photo', async (req, res) => {
+  const nconst = String(req.params.nconst);
+  // Also keeps ids that are not in our database from being looked up at TMDB on our key.
+  if (!(await personData.exists(nconst))) throw notFound(nconst);
+
+  let image: string | null;
+  try {
+    image = await photos.find(nconst);
+  } catch (err) {
+    // A missing key is our own fault, so it stays a 500. TMDB failing is a 502 (Bad Gateway).
+    if (!(err instanceof photos.TmdbError)) throw err;
+    console.error(`Photo of ${nconst}: ${err.message}`);
+    throw new ApiError(502, 'bad_gateway', 'The photo could not be fetched from TMDB.');
+  }
+
+  // Photos rarely change, so the browser may keep the answer for a day without asking again.
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.json(toPersonPhotoDto(nconst, image, BASE_URL));
+});
+
 // ?sort=frequency (the default): most shared titles first (D6). ?sort=popularity: most popular first (D8).
 persons.get('/:nconst/co-players', oneOf('sort', ['frequency', 'popularity']), paging, async (req, res) => {
   const nconst = String(req.params.nconst);
@@ -83,4 +107,7 @@ persons.get('/:nconst/words', paging, async (req, res) => {
 });
 
 // Persons come from the IMDb data and are read-only, so any other method on these paths is a 405.
-persons.all(['/', '/:nconst', '/:nconst/co-players', '/:nconst/words'], methodNotAllowed('GET'));
+persons.all(
+  ['/', '/:nconst', '/:nconst/photo', '/:nconst/co-players', '/:nconst/words'],
+  methodNotAllowed('GET'),
+);

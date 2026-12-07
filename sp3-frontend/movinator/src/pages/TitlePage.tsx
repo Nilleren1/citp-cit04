@@ -1,17 +1,27 @@
 import { useEffect, useState } from "react";
+import { Pagination } from "../components/Pagination/Pagination.tsx";
 import TitleCard from "../components/TitleCard.tsx";
+import { usePaging } from "../hooks/usePaging.ts";
 import { getTitles } from "../services/titles.ts";
 import type { Page, TitleSummaryDto } from "../types.ts";
 
-/** The list of titles, one page at a time. */
+/** What a request gave, a page of titles or an error message, and which request it was. */
+type Result =
+  | { request: string; page: Page<TitleSummaryDto> }
+  | { request: string; error: string };
+
+/** The list of titles, one page at a time. The page and page size are in the url. */
 export default function TitlesPage() {
-  // The page to load. undefined is the first page; after that it is a next or prev link.
-  const [url, setUrl] = useState<string>();
-  // Counts "Try again" clicks. The url stays the same then, so it would not run the effect again.
+  const { currentPage, perPage, offset, setPage, setPerPage } = usePaging();
+  // Counts "Try again" clicks. The page stays the same then, so it would not run the effect again.
   const [attempt, setAttempt] = useState(0);
-  const [page, setPage] = useState<Page<TitleSummaryDto> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+
+  // The request this page needs now. It is loading until the result is for this request,
+  // which also covers the browser's back and forward buttons: they change the url, not a state here.
+  const request = `${perPage}/${offset}/${attempt}`;
+  const loading = result?.request !== request;
+  const current = loading ? null : result;
 
   useEffect(() => {
     // Set by the cleanup when a newer request starts, so a slow old response is not shown.
@@ -19,79 +29,58 @@ export default function TitlesPage() {
 
     async function load() {
       try {
-        const result = await getTitles(url);
-        if (ignore) return;
-        setPage(result);
-        setLoading(false);
+        const page = await getTitles(perPage, offset);
+        if (!ignore) setResult({ request, page });
       } catch (err) {
         if (ignore) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong loading titles.",
-        );
-        setLoading(false);
+        setResult({
+          request,
+          error:
+            err instanceof Error
+              ? err.message
+              : "Something went wrong loading titles.",
+        });
       }
     }
+
     load();
 
     return () => {
       ignore = true;
     };
-  }, [url, attempt]);
-
-  // Loading starts in the click handlers: the lint rules do not allow setting it in the effect.
-  function startLoading() {
-    setLoading(true);
-    setError(null);
-  }
-
-  function goTo(link: string | null) {
-    if (link === null) return;
-    startLoading();
-    setUrl(link);
-  }
-
-  function tryAgain() {
-    startLoading();
-    setAttempt((n) => n + 1);
-  }
+  }, [request, perPage, offset]);
 
   return (
-    <main>
-      <h1>Movinator</h1>
+    <>
+      <h1>Titles</h1>
 
       {loading && <p role="status">Loading…</p>}
-
-      {error !== null && (
+      {current !== null && "error" in current && (
         <>
-          <p role="alert">{error}</p>
-          <button onClick={tryAgain}>Try again</button>
+          <p role="alert">{current.error}</p>
+          <button onClick={() => setAttempt((n) => n + 1)}>Try again</button>
         </>
       )}
+      {current !== null &&
+        "page" in current &&
+        (current.page.items.length === 0 ? (
+          // Only from a url past the last page, e.g. a typed ?page=99999.
+          <p>No titles on this page.</p>
+        ) : (
+          current.page.items.map((title) => (
+            <TitleCard key={title.url} title={title} />
+          ))
+        ))}
 
-      {page !== null && error === null && (
-        <>
-          {!loading &&
-            page.items.map((title) => (
-              <TitleCard key={title.url} title={title} />
-            ))}
-          <nav aria-label="Pages">
-            <button
-              onClick={() => goTo(page.prev)}
-              disabled={page.prev === null}
-            >
-              Previous
-            </button>{" "}
-            <button
-              onClick={() => goTo(page.next)}
-              disabled={page.next === null}
-            >
-              Next
-            </button>
-          </nav>
-        </>
-      )}
-    </main>
+      <Pagination
+        currentPage={currentPage}
+        perPage={perPage}
+        hasNext={
+          current !== null && "page" in current && current.page.next !== null
+        }
+        onPageChange={setPage}
+        onPerPageChange={setPerPage}
+      />
+    </>
   );
 }
