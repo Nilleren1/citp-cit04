@@ -2,6 +2,7 @@ import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
 import type { TitleBookmarkDto } from '../../../../sp2-backend/src/dto/bookmarks.ts';
 import type { PersonBookmarkDto } from '../../../../sp2-backend/src/dto/bookmarks.ts';
 import { apiDelete, apiGet, apiPost, apiPut, withQuery } from './api';
+import type { BookmarkList } from '../../../../sp2-backend/src/data/bookmarks.ts';
 
 // Titles
 export const getTitleBookmarks = (userId: number, list: BookmarkList, url?: string) =>
