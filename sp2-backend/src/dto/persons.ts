@@ -3,6 +3,8 @@
 import { PersonSummary, Person, CoPlayer, PersonWord } from '../data/persons.js';
 import { personUrl } from './shared.js';
 
+export type { Keyword } from '../data/keywords.js';
+
 /** A person in a list (an item in GET /persons). */
 export interface PersonSummaryDto {
   url: string;
@@ -40,6 +42,8 @@ export interface PersonWordDto {
   word: string;
   frequency: number;
 }
+
+
 
 export function toPersonSummaryDto(p: PersonSummary, base: string): PersonSummaryDto {
   return {

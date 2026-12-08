@@ -1,6 +1,4 @@
-// The shared fetch: base url, JSON and error handling. Only files in services/ call the API.
-
-import type { ApiErrorBody } from '../types.ts';
+import type { ApiErrorBody } from '../../../../sp2-backend/src/dto/shared.ts';
 
 // Vite types environment variables as any, and the variable is missing without a .env.local.
 const API_URL: string | undefined = import.meta.env.VITE_API_URL;
