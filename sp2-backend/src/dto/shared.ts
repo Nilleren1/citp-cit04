@@ -21,3 +21,15 @@ export const userUrl = (base: string, userId: number) => `${base}/users/${userId
 export const titleUrl = (base: string, tconst: string) => `${base}/titles/${tconst}`;
 export const personUrl = (base: string, nconst: string) => `${base}/persons/${nconst}`;
 export const titleSearchUrl = (base: string, params: Record<string, string>) => `${base}/titles?${new URLSearchParams(params)}`;
+
+export interface ErrorDetail {
+  field: string;
+  message: string;
+}
+
+export interface ApiErrorBody {
+  status: number;
+  error: string;
+  message: string;
+  details: ErrorDetail[];
+}

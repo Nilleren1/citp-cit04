@@ -2,6 +2,8 @@ import { TitleBookmark, PersonBookmark } from '../data/bookmarks.js';
 import { SearchEntry } from '../data/search_history.js';
 import { TitleRef, PersonRef, titleUrl, personUrl, userUrl } from './shared.js';
 
+export type { BookmarkList } from '../data/bookmarks.js';
+
 export interface TitleBookmarkDto {
   url: string;
   title: TitleRef;

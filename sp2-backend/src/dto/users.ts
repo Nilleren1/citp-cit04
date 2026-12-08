@@ -1,6 +1,8 @@
 import { User } from '../data/users.js';
 import { UserRef, userUrl } from './shared.js';
 
+export type { SearchEntry, TrendingSearch } from '../data/search_history.js';
+
 export interface UserDto {
   url: string;
   username: string;
@@ -12,6 +14,11 @@ export interface TokenDto {
   tokenType: 'Bearer';
   expiresAt: string;
   user: UserRef;
+}
+
+export interface LoginDto { 
+  username: string; 
+  password: string 
 }
 
 export function toUserDto(u: User, base: string): UserDto {

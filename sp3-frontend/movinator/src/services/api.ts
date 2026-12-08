@@ -1,6 +1,4 @@
-// The shared fetch: base url, JSON and error handling. Only files in services/ call the API.
-
-import type { ApiErrorBody } from '../types.ts';
+import type { ApiErrorBody } from '../../../../sp2-backend/src/dto/shared.ts';
 
 // Vite types environment variables as any, and the variable is missing without a .env.local.
 const API_URL: string | undefined = import.meta.env.VITE_API_URL;
@@ -23,6 +21,15 @@ function toUrl(pathOrUrl: string): string {
   return API_URL + pathOrUrl;
 }
 
+export function withQuery(path: string, params: Record<string, string | number | undefined> = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  const s = query.toString();
+  return s ? `${path}?${s}` : path;
+}
+
 async function toApiError(res: Response): Promise<ApiError> {
   const fallback = `The server answered with an error (${res.status}).`;
   try {
@@ -34,25 +41,44 @@ async function toApiError(res: Response): Promise<ApiError> {
   }
 }
 
-/** GET a path ("/titles?limit=10") or a full url from the API, and return the JSON body. */
-export async function apiGet<T>(pathOrUrl: string): Promise<T> {
+const TOKEN_KEY = 'token';
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+async function request<T>(method: string, pathOrUrl: string, body?: unknown): Promise<T> {
   const url = toUrl(pathOrUrl);
+  const headers: Record<string, string> = {};
+  const token = tokenStore.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let res: Response;
   try {
-    res = await fetch(url);
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch (err) {
-    // The browser also ends up here when CORS blocks the response.
     throw new Error('Could not reach the server. Is the backend running?', { cause: err });
   }
 
-  // fetch does not throw on 404, 500 and so on.
   if (!res.ok) throw await toApiError(res);
+  if (res.status === 204) return undefined as T;
 
   try {
-    // The shape is not checked: we trust our own backend to return what types.ts says.
     return (await res.json()) as T;
   } catch (err) {
     throw new Error('The server sent a response that could not be read.', { cause: err });
   }
 }
+
+export const apiGet = <T>(path: string) => request<T>('GET', path);
+export const apiPost = <T>(path: string, body?: unknown) => request<T>('POST', path, body);
+export const apiPut = <T>(path: string, body?: unknown) => request<T>('PUT', path, body);
+export const apiPatch = <T>(path: string, body?: unknown) => request<T>('PATCH', path, body);
+export const apiDelete = (path: string) => request<void>('DELETE', path);
