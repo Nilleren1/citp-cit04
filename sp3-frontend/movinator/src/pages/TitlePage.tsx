@@ -29,7 +29,7 @@ export default function TitlesPage() {
 
     async function load() {
       try {
-        const page = await getTitles(perPage, offset);
+        const page = await getTitles({ limit: perPage, offset });
         if (!ignore) setResult({ request, page });
       } catch (err) {
         if (ignore) return;

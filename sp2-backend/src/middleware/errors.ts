@@ -4,6 +4,7 @@
 
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { ErrorDetail } from '../dto/shared.js';
+export type { ErrorDetail };
 
 /**
  * An error with an HTTP status, meant to be shown to the client.

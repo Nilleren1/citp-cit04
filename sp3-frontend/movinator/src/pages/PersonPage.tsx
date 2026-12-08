@@ -29,7 +29,7 @@ export default function PersonPage() {
 
     async function load() {
       try {
-        const page = await getPersons(perPage, offset);
+        const page = await getPersons({ limit: perPage, offset });
         if (!ignore) setResult({ request, page });
       } catch (err) {
         if (ignore) return;
