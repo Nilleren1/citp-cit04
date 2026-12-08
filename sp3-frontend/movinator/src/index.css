@@ -95,6 +95,45 @@ p {
   margin: 0;
 }
 
+/* The main menu: links in a row, the current page in the accent colour. */
+nav[aria-label="Main"] {
+  border-bottom: 1px solid var(--border);
+
+  ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    margin: 0;
+    padding: 16px;
+    list-style: none;
+  }
+
+  a {
+    color: var(--text-h);
+    text-decoration: none;
+  }
+
+  a.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  form[role="search"] {
+    display: flex;
+    gap: 8px;
+  }
+
+  input,
+  button {
+    font: inherit;
+  }
+}
+
+main {
+  flex: 1;
+}
+
 code,
 code {
   font-size: 15px;

@@ -30,6 +30,12 @@ export interface PersonDto {
   rating: PersonRatingDto | null;
 }
 
+/** GET /persons/:nconst/photo. image is the url of the photo at TMDB, or null if TMDB has none. */
+export interface PersonPhotoDto {
+  url: string;
+  image: string | null;
+}
+
 /** An item in GET /persons/:nconst/co-players. */
 export interface CoPlayerDto {
   url: string;
@@ -70,6 +76,13 @@ export function toPersonDto(p: Person, base: string): PersonDto {
           numTitles: p.numTitles!,
           updatedAt: p.ratingUpdatedAt!.toISOString(),
         },
+  };
+}
+
+export function toPersonPhotoDto(nconst: string, image: string | null, base: string): PersonPhotoDto {
+  return {
+    url: `${personUrl(base, nconst)}/photo`,
+    image,
   };
 }
 

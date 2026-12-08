@@ -1,5 +1,5 @@
 import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type { PersonDto, PersonSummaryDto, CoPlayerDto, PersonWordDto } from '../../../../sp2-backend/src/dto/persons.ts';
+import type { PersonDto, PersonSummaryDto, CoPlayerDto, PersonWordDto, PersonPhotoDto } from '../../../../sp2-backend/src/dto/persons.ts';
 import { apiGet, withQuery } from './api.ts';
 
 export interface PersonParams {
@@ -26,4 +26,8 @@ export function getCoPlayers(
 
 export function getPersonWords(nconst: string): Promise<Page<PersonWordDto>> {
   return apiGet(`/persons/${nconst}/words`);
+}
+
+export function getPersonPhoto(nconst: string): Promise<PersonPhotoDto> {
+  return apiGet<PersonPhotoDto>(`/persons/${nconst}/photo`);
 }
