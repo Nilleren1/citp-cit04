@@ -1,14 +1,8 @@
-import { Rating } from '../data/ratings.js';
-import { UserRef, TitleRef, userUrl, titleUrl } from './shared.js';
+// The function that builds the JSON shape of a rating from the database row.
 
-export interface RatingDto {
-  url: string;
-  user: UserRef;
-  title: TitleRef;
-  rating: number;
-  review: string | null;
-  createdAt: string;
-}
+import type { Rating } from '../data/ratings.js';
+import type { RatingDto } from './types.js';
+import { userUrl, titleUrl } from './shared.js';
 
 export function toRatingDto(r: Rating, base: string): RatingDto {
   const user = userUrl(base, r.userId);

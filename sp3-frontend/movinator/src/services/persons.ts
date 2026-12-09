@@ -1,5 +1,4 @@
-import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type { PersonDto, PersonSummaryDto, CoPlayerDto, PersonWordDto, PersonPhotoDto } from '../../../../sp2-backend/src/dto/persons.ts';
+import type { Page, PersonDto, PersonSummaryDto, CoPlayerDto, PersonWordDto, PersonPhotoDto } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiGet, withQuery } from './api.ts';
 
 export interface PersonParams {

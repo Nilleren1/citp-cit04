@@ -1,5 +1,4 @@
-import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type { TitleBookmarkDto, PersonBookmarkDto, BookmarkList } from '../../../../sp2-backend/src/dto/bookmarks.ts';
+import type { Page, TitleBookmarkDto, PersonBookmarkDto, BookmarkList } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPost, apiPut, withQuery } from './api';
 
 // Titles

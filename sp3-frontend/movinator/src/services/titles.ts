@@ -1,5 +1,4 @@
-import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type {TitleDto, CastMemberDto, TitleSummaryDto } from '../../../../sp2-backend/src/dto/titles.ts';
+import type { Page, TitleDto, CastMemberDto, TitleSummaryDto } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiGet, withQuery } from './api.ts';
 
 export interface TitleParams {

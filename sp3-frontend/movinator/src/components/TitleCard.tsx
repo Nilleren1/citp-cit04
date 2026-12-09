@@ -1,4 +1,4 @@
-import type { TitleSummaryDto } from '../types.ts';
+import type { TitleSummaryDto } from '../../../../sp2-backend/src/dto/types.ts';
 
 interface TitleCardProps {
   title: TitleSummaryDto;

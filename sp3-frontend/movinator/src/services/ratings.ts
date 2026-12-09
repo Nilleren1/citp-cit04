@@ -1,5 +1,4 @@
-import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type { RatingDto } from '../../../../sp2-backend/src/dto/ratings.ts';
+import type { Page, RatingDto } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPost, apiPut } from './api.ts';
 
 export const getUserRatings = (userId: number, url?: string) =>

@@ -1,6 +1,4 @@
-import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type { UserDto, LoginDto } from '../../../../sp2-backend/src/dto/users.ts';
-import type { TitleSummaryDto } from '../../../../sp2-backend/src/dto/titles.ts';
+import type { Page, UserDto, LoginDto, TitleSummaryDto } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut, withQuery } from './api.ts';
 
 export const signup = (data: UserDto) => apiPost<UserDto>('/users', data);

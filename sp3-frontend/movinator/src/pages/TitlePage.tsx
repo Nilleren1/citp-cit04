@@ -3,7 +3,7 @@ import { Pagination } from "../components/Pagination/Pagination.tsx";
 import TitleCard from "../components/TitleCard.tsx";
 import { usePaging } from "../hooks/usePaging.ts";
 import { getTitles } from "../services/titles.ts";
-import type { Page, TitleSummaryDto } from "../types.ts";
+import type { Page, TitleSummaryDto } from '../../../../sp2-backend/src/dto/types.ts';
 
 /** What a request gave, a page of titles or an error message, and which request it was. */
 type Result =

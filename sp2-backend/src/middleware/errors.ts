@@ -3,7 +3,7 @@
 // where error is a machine-readable code and details lists the invalid fields, if any.
 
 import type { ErrorRequestHandler, RequestHandler } from 'express';
-import type { ErrorDetail } from '../dto/shared.js';
+import type { ErrorDetail } from '../dto/types.js';
 export type { ErrorDetail };
 
 /**

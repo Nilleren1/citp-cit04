@@ -3,7 +3,7 @@ import PersonCard from "../components/PersonCard";
 import { Pagination } from "../components/Pagination/Pagination.tsx";
 import { usePaging } from "../hooks/usePaging.ts";
 import { getPersons } from "../services/persons";
-import type { PersonSummaryDto, Page } from "../types";
+import type { PersonSummaryDto, Page } from '../../../../sp2-backend/src/dto/types.ts';
 
 /** What a request gave, a page of persons or an error message, and which request it was. */
 type Result =

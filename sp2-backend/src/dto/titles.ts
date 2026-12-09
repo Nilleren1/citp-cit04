@@ -1,17 +1,8 @@
-// The JSON shapes of titles, and the functions that build them from the database rows.
+// The functions that build the JSON shapes of titles from the database rows.
 
-import { TitleSummary, Title, CastMember } from '../data/titles.js';
+import type { TitleSummary, Title, CastMember } from '../data/titles.js';
+import type { TitleSummaryDto, CastMemberDto, TitleDto } from './types.js';
 import { titleUrl, personUrl } from './shared.js';
-
-/** A title in a list (an item in GET /titles and GET /titles/:tconst/similar-titles). */
-export interface TitleSummaryDto {
-  url: string;
-  title: string;
-  type: string;
-  startYear: number | null;
-  poster: string | null;
-  averageRating: number | null;
-}
 
 export function toTitleSummaryDto(t: TitleSummary, base: string): TitleSummaryDto {
   return {
@@ -22,34 +13,6 @@ export function toTitleSummaryDto(t: TitleSummary, base: string): TitleSummaryDt
     poster: t.poster,
     averageRating: t.averageRating,
   };
-}
-
-/** A credit in a title's cast, with the person's url (an item in GET /titles/:tconst/cast). */
-export interface CastMemberDto {
-  url: string;
-  name: string;
-  workedOn: {
-    category: string;
-    characters: string[];
-  };
-}
-
-/** GET /titles/:tconst. cast holds only the first few credits; the full list is at /titles/:tconst/cast. */
-export interface TitleDto {
-  url: string;
-  title: string;
-  type: string;
-  originalTitle: string | null;
-  isAdult: boolean | null;
-  startYear: number | null;
-  endYear: number | null;
-  runtimeMinutes: number | null;
-  averageRating: number | null;
-  numVotes: number | null;
-  plot: string | null;
-  genres: string[];
-  poster: string | null;
-  cast: CastMemberDto[];
 }
 
 // worked_on.characters holds one character per credit, written like a list: "['Bruce Wayne']".
