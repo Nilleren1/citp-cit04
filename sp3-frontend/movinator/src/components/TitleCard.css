@@ -1,0 +1,101 @@
+/* A poster card. The grid it sits in is .card-grid in index.css. */
+.title-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+
+  &:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow);
+  }
+
+  /* The link's own outline would only go round the name, so the card shows the focus instead. */
+  &:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* A fixed 2:3 box, so the cards line up and do not jump while the posters load. */
+.title-card-poster {
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--code-bg);
+  color: var(--text);
+  font-size: 14px;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.title-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  font-size: 14px;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    /* Long names stop after two lines. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    /* Stretches the link over the whole card, so a click anywhere on it opens the title. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+/* Pushed to the bottom, so the ratings line up in a row of cards. */
+.title-card-rating {
+  margin-top: auto;
+
+  strong {
+    color: var(--text-h);
+  }
+}
+
+.title-card-star {
+  color: var(--accent);
+}
