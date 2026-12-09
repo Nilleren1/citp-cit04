@@ -1,4 +1,4 @@
-import type { PersonSummaryDto } from "../types.ts";
+import type { PersonSummaryDto } from '../../../../sp2-backend/src/dto/types.ts';
 import ImageFor from "./ImageFor";
 
 interface PersonCardProps {

@@ -1,5 +1,4 @@
-import type { Page } from '../../../../sp2-backend/src/dto/shared.ts';
-import type { RatingDto } from '../../../../sp2-backend/src/dto/ratings.ts';
+import type { Page, RatingDto, NewRatingDto, UpdateRatingDto } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPost, apiPut } from './api.ts';
 
 export const getUserRatings = (userId: number, url?: string) =>
@@ -11,10 +10,10 @@ export const getUserRating = (userId: number, tconst: string) =>
 export const getTitleRatings = (tconst: string, url?: string) =>
   apiGet<Page<RatingDto>>(url ?? `/titles/${tconst}/ratings`);
 
-export const createRating = (userId: number, data: RatingDto) =>
+export const createRating = (userId: number, data: NewRatingDto) =>
   apiPost<RatingDto>(`/users/${userId}/ratings`, data);
 
-export const updateRating = (userId: number, tconst: string, data: RatingDto) =>
+export const updateRating = (userId: number, tconst: string, data: UpdateRatingDto) =>
   apiPut<RatingDto>(`/users/${userId}/ratings/${tconst}`, data);
 
 export const deleteRating = (userId: number, tconst: string) =>

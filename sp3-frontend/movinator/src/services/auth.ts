@@ -1,4 +1,4 @@
-import type { TokenDto, LoginDto } from '../../../../sp2-backend/src/dto/users.ts';
+import type { TokenDto, LoginDto } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiPost, apiDelete } from './api.ts';
 import { tokenStore } from './api.ts';
 

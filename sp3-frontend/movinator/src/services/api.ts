@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from '../../../../sp2-backend/src/dto/shared.ts';
+import type { ApiErrorBody } from '../../../../sp2-backend/src/dto/types.ts';
 
 // Vite types environment variables as any, and the variable is missing without a .env.local.
 const API_URL: string | undefined = import.meta.env.VITE_API_URL;

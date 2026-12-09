@@ -1,27 +1,9 @@
-import { TitleBookmark, PersonBookmark } from '../data/bookmarks.js';
-import { SearchEntry } from '../data/search_history.js';
-import { TitleRef, PersonRef, titleUrl, personUrl, userUrl } from './shared.js';
+// The functions that build the bookmark and search history JSON shapes from the database rows.
 
-export type { BookmarkList } from '../data/bookmarks.js';
-
-export interface TitleBookmarkDto {
-  url: string;
-  title: TitleRef;
-  list: 'watched' | 'watchlist';
-  createdAt: string;
-}
-
-export interface PersonBookmarkDto {
-  url: string;
-  person: PersonRef;
-  createdAt: string;
-}
-
-export interface SearchEntryDto {
-  url: string;
-  query: string;
-  createdAt: string;
-}
+import type { TitleBookmark, PersonBookmark } from '../data/bookmarks.js';
+import type { SearchEntry } from '../data/search_history.js';
+import type { TitleBookmarkDto, PersonBookmarkDto, SearchEntryDto } from './types.js';
+import { titleUrl, personUrl, userUrl } from './shared.js';
 
 export function toTitleBookmarkDto(b: TitleBookmark, base: string): TitleBookmarkDto {
   return {

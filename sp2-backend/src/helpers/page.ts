@@ -2,7 +2,7 @@
 
 import { Request } from 'express';
 import { BASE_URL } from '../config.js';
-import { Page } from '../dto/shared.js';
+import type { Page } from '../dto/types.js';
 
 /** The url of the same request with another limit and offset, keeping the other query parameters. */
 function pageUrl(req: Request, limit: number, offset: number): string {

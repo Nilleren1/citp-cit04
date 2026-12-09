@@ -1,55 +1,8 @@
-// The JSON shapes of persons, and the functions that build them from the database rows.
+// The functions that build the JSON shapes of persons from the database rows.
 
-import { PersonSummary, Person, CoPlayer, PersonWord } from '../data/persons.js';
+import type { PersonSummary, Person, CoPlayer, PersonWord } from '../data/persons.js';
+import type { PersonSummaryDto, PersonDto, PersonPhotoDto, CoPlayerDto, PersonWordDto } from './types.js';
 import { personUrl } from './shared.js';
-
-export type { Keyword } from '../data/keywords.js';
-
-/** A person in a list (an item in GET /persons). */
-export interface PersonSummaryDto {
-  url: string;
-  name: string;
-  professions: string[];
-}
-
-/** A person's rating: the vote-weighted average of their titles' ratings (name_rating, D7). */
-export interface PersonRatingDto {
-  rating: number;
-  numVotes: number;
-  numTitles: number;
-  updatedAt: string;
-}
-
-/** GET /persons/:nconst. */
-export interface PersonDto {
-  url: string;
-  name: string;
-  birthYear: number | null;
-  deathYear: number | null;
-  professions: string[];
-  rating: PersonRatingDto | null;
-}
-
-/** GET /persons/:nconst/photo. image is the url of the photo at TMDB, or null if TMDB has none. */
-export interface PersonPhotoDto {
-  url: string;
-  image: string | null;
-}
-
-/** An item in GET /persons/:nconst/co-players. */
-export interface CoPlayerDto {
-  url: string;
-  name: string;
-  titleCount: number;
-}
-
-/** An item in GET /persons/:nconst/words. A word is not a resource, so it has no url. */
-export interface PersonWordDto {
-  word: string;
-  frequency: number;
-}
-
-
 
 export function toPersonSummaryDto(p: PersonSummary, base: string): PersonSummaryDto {
   return {
