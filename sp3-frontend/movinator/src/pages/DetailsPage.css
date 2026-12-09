@@ -1,10 +1,10 @@
-.title-details {
+.details {
   padding: 32px 24px;
   text-align: left;
 }
 
 /* The poster beside the facts, or above them on a narrow screen. */
-.title-details-hero {
+.details-hero {
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 40px;
@@ -19,7 +19,7 @@
 }
 
 /* A fixed 2:3 box, so the page does not jump while the poster loads. */
-.title-details-poster {
+.details-poster {
   width: 100%;
   max-width: 260px;
   aspect-ratio: 2 / 3;
@@ -40,7 +40,7 @@
   }
 }
 
-.title-details-info {
+.details-info {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -57,12 +57,12 @@
   }
 }
 
-.title-details-original {
+.details-original {
   font-size: 15px;
   font-style: italic;
 }
 
-.title-details-genres {
+.details-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -84,7 +84,7 @@
   }
 }
 
-.title-details-rating {
+.details-rating {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -100,38 +100,45 @@
   }
 }
 
-.title-details-star {
+.details-star {
   font-size: 24px;
   color: var(--accent);
 }
 
-.title-details-votes {
+.details-votes {
   margin-left: 8px;
   font-size: 14px;
 }
 
 /* Kept to a readable line length. */
-.title-details-plot {
+.details-plot {
   max-width: 65ch;
   line-height: 1.6;
   color: var(--text-h);
 }
 
-.title-details-cast {
+/* A part under the hero: a title's cast, or a person's titles. */
+.details-section {
   margin-top: 48px;
 
   h2 {
     margin-bottom: 16px;
   }
 
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
-    margin: 0;
+  /* The page already has side padding. */
+  .card-grid {
     padding: 0;
-    list-style: none;
   }
+}
+
+/* A title's cast and crew, as small boxes in a grid. */
+.details-cast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
   li {
     display: flex;
@@ -155,6 +162,6 @@
   }
 }
 
-.title-details-category {
+.details-category {
   text-transform: capitalize;
 }

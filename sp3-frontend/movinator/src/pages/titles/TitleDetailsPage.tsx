@@ -1,6 +1,7 @@
-import "./TitleDetailsPage.css";
+import "../DetailsPage.css";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import BackButton from "../../components/BackButton.tsx";
 import { ApiError, idFromUrl } from "../../services/api.ts";
 import { getTitle } from "../../services/titles.ts";
 import type { TitleDto } from "../../../../../sp2-backend/src/dto/types.ts";
@@ -93,9 +94,10 @@ export default function TitleDetailsPage() {
   const { title } = current;
 
   return (
-    <article className="title-details">
-      <div className="title-details-hero">
-        <div className="title-details-poster">
+    <article className="details">
+      <BackButton fallback="/titles" />
+      <div className="details-hero">
+        <div className="details-poster">
           {title.poster !== null ? (
             <img src={title.poster} alt={`Poster for ${title.title}`} />
           ) : (
@@ -103,11 +105,11 @@ export default function TitleDetailsPage() {
           )}
         </div>
 
-        <div className="title-details-info">
+        <div className="details-info">
           <h1>{title.title}</h1>
           {title.originalTitle !== null &&
             title.originalTitle !== title.title && (
-              <p className="title-details-original">
+              <p className="details-original">
                 Original title: {title.originalTitle}
               </p>
             )}
@@ -117,22 +119,22 @@ export default function TitleDetailsPage() {
               ` · ${runtime(title.runtimeMinutes)}`}
           </p>
           {title.genres.length > 0 && (
-            <ul className="title-details-genres" aria-label="Genres">
+            <ul className="details-tags" aria-label="Genres">
               {title.genres.map((genre) => (
                 <li key={genre}>{genre}</li>
               ))}
             </ul>
           )}
-          <p className="title-details-rating">
+          <p className="details-rating">
             {title.averageRating !== null ? (
               <>
-                <span className="title-details-star" aria-hidden="true">
+                <span className="details-star" aria-hidden="true">
                   ★
                 </span>
                 <span className="visually-hidden">Rating </span>
                 <strong>{title.averageRating.toFixed(1)}</strong>
                 <span>/ 10</span>
-                <span className="title-details-votes">
+                <span className="details-votes">
                   {votes(title.numVotes ?? 0)}
                 </span>
               </>
@@ -141,18 +143,18 @@ export default function TitleDetailsPage() {
             )}
           </p>
           {title.plot !== null && (
-            <p className="title-details-plot">{title.plot}</p>
+            <p className="details-plot">{title.plot}</p>
           )}
         </div>
       </div>
 
       {/* Only the first 10 credits; the full list is at /titles/:tconst/cast. */}
-      <section className="title-details-cast">
+      <section className="details-section">
         <h2>Cast and crew</h2>
         {title.cast.length === 0 ? (
           <p>No cast listed.</p>
         ) : (
-          <ul>
+          <ul className="details-cast">
             {title.cast.map((member) => (
               // A person can have several credits in one title, e.g. director and writer.
               <li key={`${member.url}/${member.workedOn.category}`}>
@@ -161,7 +163,7 @@ export default function TitleDetailsPage() {
                 </Link>
                 <span>
                   {/* Categories come as e.g. "archive_footage". */}
-                  <span className="title-details-category">
+                  <span className="details-category">
                     {member.workedOn.category.replaceAll("_", " ")}
                   </span>
                   {member.workedOn.characters.length > 0 &&
