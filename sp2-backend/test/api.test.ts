@@ -33,6 +33,14 @@ describe('reading IMDB data', () => {
     expect(res.status).toBe(404);
     expect(res.body).toMatchObject({ status: 404, error: 'not_found' });
   });
+
+  // The person is checked in our database first, so TMDB is not asked and no TMDB key is needed.
+  it('GET the photo of an unknown person returns 404', async () => {
+    const res = await request(app).get('/persons/nm0000000/photo');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ status: 404, error: 'not_found' });
+  });
 });
 
 describe('writing framework data', () => {

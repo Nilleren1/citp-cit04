@@ -1,0 +1,86 @@
+import { useEffect, useState } from "react";
+import PersonCard from "../components/PersonCard";
+import { Pagination } from "../components/Pagination/Pagination.tsx";
+import { usePaging } from "../hooks/usePaging.ts";
+import { getPersons } from "../services/persons";
+import type { PersonSummaryDto, Page } from "../types";
+
+/** What a request gave, a page of persons or an error message, and which request it was. */
+type Result =
+  | { request: string; page: Page<PersonSummaryDto> }
+  | { request: string; error: string };
+
+/** The list of persons, one page at a time. The page and page size are in the url. */
+export default function PersonPage() {
+  const { currentPage, perPage, offset, setPage, setPerPage } = usePaging();
+  // Counts "Try again" clicks. The page stays the same then, so it would not run the effect again.
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<Result | null>(null);
+
+  // The request this page needs now. It is loading until the result is for this request,
+  // which also covers the browser's back and forward buttons: they change the url, not a state here.
+  const request = `${perPage}/${offset}/${attempt}`;
+  const loading = result?.request !== request;
+  const current = loading ? null : result;
+
+  useEffect(() => {
+    // Set by the cleanup when a newer request starts, so a slow old response is not shown.
+    let ignore = false;
+
+    async function load() {
+      try {
+        const page = await getPersons({ limit: perPage, offset });
+        if (!ignore) setResult({ request, page });
+      } catch (err) {
+        if (ignore) return;
+        setResult({
+          request,
+          error:
+            err instanceof Error
+              ? err.message
+              : "Something went wrong loading persons.",
+        });
+      }
+    }
+
+    load();
+
+    return () => {
+      ignore = true;
+    };
+  }, [request, perPage, offset]);
+
+  return (
+    <>
+      <h1>Persons</h1>
+
+      {loading && <p role="status">Loading…</p>}
+      {current !== null && "error" in current && (
+        <>
+          <p role="alert">{current.error}</p>
+          <button onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+        </>
+      )}
+      {current !== null &&
+        "page" in current &&
+        (current.page.items.length === 0 ? (
+          // Only from a url past the last page, e.g. a typed ?page=99999.
+          <p>No persons on this page.</p>
+        ) : (
+          current.page.items.map((person) => (
+            <PersonCard key={person.url} person={person} />
+          ))
+        ))}
+
+      <Pagination
+        currentPage={currentPage}
+        perPage={perPage}
+        hasNext={
+          current !== null && "page" in current && current.page.next !== null
+        }
+        onPageChange={setPage}
+        onPerPageChange={setPerPage}
+      />
+    </>
+  );
+}

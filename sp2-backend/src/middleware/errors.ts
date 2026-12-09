@@ -3,12 +3,8 @@
 // where error is a machine-readable code and details lists the invalid fields, if any.
 
 import type { ErrorRequestHandler, RequestHandler } from 'express';
-
-/** One invalid field in a request, and what is wrong with it. */
-export interface ErrorDetail {
-  field: string;
-  message: string;
-}
+import type { ErrorDetail } from '../dto/shared.js';
+export type { ErrorDetail };
 
 /**
  * An error with an HTTP status, meant to be shown to the client.

@@ -123,6 +123,12 @@ GET {{host}}/persons?title=dark knight&character=joker
 ### One person, with professions and name rating
 GET {{host}}/persons/nm0000206
 
+### The person's photo, looked up at TMDB by the API ("image" is null if TMDB has none; needs TMDB_API_KEY)
+GET {{host}}/persons/nm0000206/photo
+
+### 404: photo of a person who does not exist (TMDB is not asked)
+GET {{host}}/persons/nm0000000/photo
+
 ### Co-players, most shared titles first
 GET {{host}}/persons/nm0000206/co-players
 
