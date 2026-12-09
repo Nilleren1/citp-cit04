@@ -1,4 +1,7 @@
-import type { Page, TitleBookmarkDto, PersonBookmarkDto, BookmarkList } from '../../../../sp2-backend/src/dto/types.ts';
+import type {
+  Page, TitleBookmarkDto, PersonBookmarkDto, BookmarkList,
+  NewTitleBookmarkDto, UpdateTitleBookmarkDto, NewPersonBookmarkDto,
+} from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPost, apiPut, withQuery } from './api';
 
 // Titles
@@ -8,10 +11,10 @@ export const getTitleBookmarks = (userId: number, list: BookmarkList, url?: stri
 export const getTitleBookmark = (userId: number, tconst: string) =>
   apiGet<TitleBookmarkDto>(`/users/${userId}/title-bookmarks/${tconst}`);
 
-export const addTitleBookmark = (userId: number, data: TitleBookmarkDto) =>
+export const addTitleBookmark = (userId: number, data: NewTitleBookmarkDto) =>
   apiPost<TitleBookmarkDto>(`/users/${userId}/title-bookmarks`, data);
 
-export const updateTitleBookmark = (userId: number, tconst: string, data: TitleBookmarkDto) =>
+export const updateTitleBookmark = (userId: number, tconst: string, data: UpdateTitleBookmarkDto) =>
   apiPut<TitleBookmarkDto>(`/users/${userId}/title-bookmarks/${tconst}`, data);
 
 export const removeTitleBookmark = (userId: number, tconst: string) =>
@@ -24,7 +27,7 @@ export const getPersonBookmarks = (userId: number, url?: string) =>
 export const getPersonBookmark = (userId: number, nconst: string) =>
   apiGet<PersonBookmarkDto>(`/users/${userId}/person-bookmarks/${nconst}`);
 
-export const addPersonBookmark = (userId: number, data: PersonBookmarkDto) =>
+export const addPersonBookmark = (userId: number, data: NewPersonBookmarkDto) =>
   apiPost<PersonBookmarkDto>(`/users/${userId}/person-bookmarks`, data);
 
 export const removePersonBookmark = (userId: number, nconst: string) =>

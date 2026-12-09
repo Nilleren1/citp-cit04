@@ -157,12 +157,6 @@ export interface UserDto {
   createdAt: string;
 }
 
-/** The body of POST /tokens (logging in). */
-export interface LoginDto {
-  username: string;
-  password: string;
-}
-
 /** The response to POST /tokens. */
 export interface TokenDto {
   token: string;
@@ -188,4 +182,60 @@ export interface TrendingSearchDto {
 export interface KeywordDto {
   word: string;
   frequency: number;
+}
+
+// ---- Request bodies ----
+// What the API accepts, as in RequestBodies in representations.json. A body refers to another
+// resource by its url, the same url the responses give.
+
+/** The body of POST /users (signing up). password has at least 8 characters. */
+export interface NewUserDto {
+  username: string;
+  password: string;
+}
+
+/** The body of POST /tokens (logging in). */
+export interface LoginDto {
+  username: string;
+  password: string;
+}
+
+/** The body of PATCH /users/:userId. */
+export interface UpdateUserDto {
+  username: string;
+}
+
+/** The body of PUT /users/:userId/password. newPassword has at least 8 characters. */
+export interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
+}
+
+/** The body of POST /users/:userId/ratings. title is the title's url; rating is an integer from 1 to 10. */
+export interface NewRatingDto {
+  title: string;
+  rating: number;
+  review?: string | null;
+}
+
+/** The body of PUT /users/:userId/ratings/:tconst. A null or missing review keeps the old one. */
+export interface UpdateRatingDto {
+  rating: number;
+  review?: string | null;
+}
+
+/** The body of POST /users/:userId/title-bookmarks. title is the title's url. */
+export interface NewTitleBookmarkDto {
+  title: string;
+  list: BookmarkList;
+}
+
+/** The body of PUT /users/:userId/title-bookmarks/:tconst: moves the bookmark to the other list. */
+export interface UpdateTitleBookmarkDto {
+  list: BookmarkList;
+}
+
+/** The body of POST /users/:userId/person-bookmarks. person is the person's url. */
+export interface NewPersonBookmarkDto {
+  person: string;
 }

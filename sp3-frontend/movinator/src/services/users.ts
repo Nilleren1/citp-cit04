@@ -1,14 +1,16 @@
-import type { Page, UserDto, LoginDto, TitleSummaryDto } from '../../../../sp2-backend/src/dto/types.ts';
+import type {
+  Page, UserDto, TitleSummaryDto, NewUserDto, UpdateUserDto, ChangePasswordDto,
+} from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut, withQuery } from './api.ts';
 
-export const signup = (data: UserDto) => apiPost<UserDto>('/users', data);
+export const signup = (data: NewUserDto) => apiPost<UserDto>('/users', data);
 
 export const getUser = (userId: number) => apiGet<UserDto>(`/users/${userId}`);
 
-export const updateUser = (userId: number, data: UserDto) =>
+export const updateUser = (userId: number, data: UpdateUserDto) =>
   apiPatch<UserDto>(`/users/${userId}`, data);
 
-export const changePassword = (userId: number, data: LoginDto) =>
+export const changePassword = (userId: number, data: ChangePasswordDto) =>
   apiPut<void>(`/users/${userId}/password`, data);
 
 export const deleteUser = (userId: number) => apiDelete(`/users/${userId}`);
