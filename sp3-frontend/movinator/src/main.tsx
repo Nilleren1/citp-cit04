@@ -7,7 +7,7 @@ import App from './App.tsx'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-    /*TODO: AuthProvider inserted here from lecture 06 */
+    {/*TODO: AuthProvider inserted here from lecture 06 */}
       <App />
     </BrowserRouter>
   </StrictMode>,

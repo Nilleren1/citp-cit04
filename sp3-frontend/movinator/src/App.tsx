@@ -2,9 +2,9 @@ import { NavLink, Route, Routes } from "react-router";
 
 import SearchBar from "./components/SearchBar.tsx";
 import HomePage from "./pages/HomePage.tsx";
-import PersonPage from "./pages/PersonPage.tsx";
+import PersonPage from "./pages/PersonsPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
-import TitlesPage from "./pages/TitlePage.tsx";
+import TitlesPage from "./pages/TitlesPage.tsx";
 
 /** Stands in for a page that is not built yet. */
 function ComingSoon({ title }: { title: string }) {

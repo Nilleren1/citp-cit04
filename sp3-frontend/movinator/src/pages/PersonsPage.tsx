@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import PersonCard from "../components/PersonCard";
+import PersonCard from "../components/PersonCard.tsx";
 import { Pagination } from "../components/Pagination/Pagination.tsx";
 import { usePaging } from "../hooks/usePaging.ts";
-import { getPersons } from "../services/persons";
-import type { PersonSummaryDto, Page } from '../../../../sp2-backend/src/dto/types.ts';
+import { getPersons } from "../services/persons.ts";
+import type {
+  PersonSummaryDto,
+  Page,
+} from "../../../../sp2-backend/src/dto/types.ts";
 
 /** What a request gave, a page of persons or an error message, and which request it was. */
 type Result =
