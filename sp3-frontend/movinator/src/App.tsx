@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from "react-router";
 
 import SearchBar from "./components/SearchBar.tsx";
 import HomePage from "./pages/HomePage.tsx";
+import NotFoundPage from "./pages/NotFoundPage.tsx";
 import PersonPage from "./pages/PersonsPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import TitlesPage from "./pages/titles/TitlesPage.tsx";
@@ -60,7 +61,7 @@ function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/persons" element={<PersonPage />} />
           <Route path="/persons/:nconst" element={<PersonDetailsPage />} />
-          <Route path="*" element={<p>Page not found.</p>} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <footer>
