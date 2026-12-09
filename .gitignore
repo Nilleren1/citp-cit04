@@ -1,6 +1,10 @@
 # Database backups (too large, download from Moodle)
 *.backup
 
+# Dependencies and build output (any subproject)
+node_modules/
+dist/
+
 # Test output and local files
 *.log
 .env
