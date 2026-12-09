@@ -10,7 +10,9 @@ export default function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // instant: Bootstrap turns on smooth scrolling for the whole page,
+    // which would make every new page slide up from where the old one was.
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
 
   // Has no output of its own: it only runs the effect.

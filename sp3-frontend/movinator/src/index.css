@@ -15,6 +15,16 @@
   --heading: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  /* Bootstrap's colours and font, set to the site's own, so its classes match the rest of the site.
+     Its -rgb variables need the colour as r, g, b numbers, so they are written out (also below). */
+  --bs-body-font-family: var(--sans);
+  --bs-body-line-height: 1.45;
+  --bs-body-color: var(--text);
+  --bs-body-bg: var(--bg);
+  --bs-emphasis-color: var(--text-h);
+  --bs-emphasis-color-rgb: 8, 6, 13;
+  --bs-border-color: var(--border);
+
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
@@ -43,6 +53,8 @@
     --social-bg: rgba(47, 48, 58, 0.5);
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+    --bs-emphasis-color-rgb: 243, 244, 246;
   }
 
   #social .button-icon {
@@ -140,19 +152,6 @@ main {
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 24px;
   padding: 0 24px;
-}
-
-/* Read by screen readers, but not shown. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
 }
 
 code,

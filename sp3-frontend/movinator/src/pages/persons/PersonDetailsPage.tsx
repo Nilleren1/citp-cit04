@@ -7,6 +7,7 @@ import TitleCard from "../../components/TitleCard.tsx";
 import { ApiError } from "../../services/api.ts";
 import { getPerson } from "../../services/persons.ts";
 import { getTitles } from "../../services/titles.ts";
+import CoStars from "../../components/CoStars.tsx";
 import type {
   PersonDto,
   TitleSummaryDto,
@@ -147,6 +148,9 @@ export default function PersonDetailsPage() {
           </div>
         )}
       </section>
+
+      <CoStars nconst={nconst} sort="frequency" heading="Frequent co-stars" />
+      <CoStars nconst={nconst} sort="popularity" heading="Popular co-stars" />
     </article>
   );
 }

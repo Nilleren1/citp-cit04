@@ -1,14 +1,28 @@
-import type { Page, PersonDto, PersonSummaryDto, CoPlayerDto, PersonWordDto, PersonPhotoDto } from '../../../../sp2-backend/src/dto/types.ts';
-import { apiGet, withQuery } from './api.ts';
+import type {
+  Page,
+  PersonDto,
+  PersonSummaryDto,
+  CoPlayerDto,
+  PersonWordDto,
+  PersonPhotoDto,
+} from "../../../../sp2-backend/src/dto/types.ts";
+import { apiGet, withQuery } from "./api.ts";
 
 export interface PersonParams {
   q?: string;
-  name?: string; profession?: string; title?: string; character?: string;
-  limit?: number; offset?: number;
+  name?: string;
+  profession?: string;
+  title?: string;
+  character?: string;
+  limit?: number;
+  offset?: number;
 }
 
-export function getPersons(params: PersonParams = { limit: 10 }, url?: string): Promise<Page<PersonSummaryDto>> {
-  return apiGet(url ?? withQuery('/persons', { ...params }));
+export function getPersons(
+  params: PersonParams = { limit: 10 },
+  url?: string,
+): Promise<Page<PersonSummaryDto>> {
+  return apiGet(url ?? withQuery("/persons", { ...params }));
 }
 
 export function getPerson(nconst: string): Promise<PersonDto> {
@@ -17,10 +31,13 @@ export function getPerson(nconst: string): Promise<PersonDto> {
 
 export function getCoPlayers(
   nconst: string,
-  sort: 'frequency' | 'popularity' = 'frequency',
+  sort: "frequency" | "popularity" = "frequency",
+  limit?: number,
   url?: string,
 ): Promise<Page<CoPlayerDto>> {
-  return apiGet(url ?? withQuery(`/persons/${nconst}/co-players`, { sort }));
+  return apiGet(
+    url ?? withQuery(`/persons/${nconst}/co-players`, { sort, limit }),
+  );
 }
 
 export function getPersonWords(nconst: string): Promise<Page<PersonWordDto>> {
