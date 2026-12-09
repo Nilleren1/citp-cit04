@@ -4,7 +4,9 @@ import SearchBar from "./components/SearchBar.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import PersonPage from "./pages/PersonsPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
-import TitlesPage from "./pages/TitlesPage.tsx";
+import TitlesPage from "./pages/titles/TitlesPage.tsx";
+import TitleDetailsPage from "./pages/titles/TitleDetailsPage.tsx";
+import ScrollToTop from "./components/ScrollToTop.tsx";
 
 /** Stands in for a page that is not built yet. */
 function ComingSoon({ title }: { title: string }) {
@@ -20,6 +22,7 @@ function ComingSoon({ title }: { title: string }) {
 function App() {
   return (
     <>
+      <ScrollToTop />
       <nav aria-label="Main">
         <ul>
           <li>
@@ -50,10 +53,15 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/titles" element={<TitlesPage />} />
+          <Route path="/titles/:tconst" element={<TitleDetailsPage />} />
           <Route path="/movies" element={<ComingSoon title="Movies" />} />
           <Route path="/tv" element={<ComingSoon title="TV" />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/persons" element={<PersonPage />} />
+          <Route
+            path="/persons/:nconst"
+            element={<ComingSoon title="Person details" />}
+          />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
