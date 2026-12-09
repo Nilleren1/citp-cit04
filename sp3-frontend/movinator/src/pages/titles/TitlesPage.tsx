@@ -70,9 +70,11 @@ export default function TitlesPage() {
           // Only from a url past the last page, e.g. a typed ?page=99999.
           <p>No titles on this page.</p>
         ) : (
-          current.page.items.map((title) => (
-            <TitleCard key={title.url} title={title} />
-          ))
+          <div className="card-grid">
+            {current.page.items.map((title) => (
+              <TitleCard key={title.url} title={title} />
+            ))}
+          </div>
         ))}
 
       <Pagination
