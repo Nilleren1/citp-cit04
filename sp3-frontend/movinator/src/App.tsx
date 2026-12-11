@@ -9,6 +9,10 @@ import TitlesPage from "./pages/titles/TitlesPage.tsx";
 import TitleDetailsPage from "./pages/titles/TitleDetailsPage.tsx";
 import ScrollToTop from "./components/ScrollToTop.tsx";
 import PersonDetailsPage from "./pages/persons/PersonDetailsPage.tsx";
+import { useAuth } from "./helpers/auth-context.tsx";
+import LoginPage from "./pages/LoginPage.tsx";
+import SignupPage from "./pages/SignupPage.tsx";
+import RequireAuth from "./components/RequireAuth.tsx";
 
 /** Stands in for a page that is not built yet. */
 function ComingSoon({ title }: { title: string }) {
@@ -22,6 +26,7 @@ function ComingSoon({ title }: { title: string }) {
 
 /** The frame around every page: the menu, the current page and the footer. */
 function App() {
+  const { session, isLoggedIn, logout } = useAuth();
   return (
     <>
       <ScrollToTop />
@@ -49,6 +54,17 @@ function App() {
           <li>
             <NavLink to="/persons">People</NavLink>
           </li>
+          {isLoggedIn ? (
+            <>
+              <li><NavLink to="/user">{session!.username}</NavLink></li>
+              <li><button onClick={logout}>Log out</button></li>
+            </>
+          ) : (
+            <>
+              <li><NavLink to="/login">Log in</NavLink></li>
+              <li><NavLink to="/signup">Sign up</NavLink></li>
+            </>
+          )}
         </ul>
       </nav>
       <main>
@@ -62,6 +78,9 @@ function App() {
           <Route path="/persons" element={<PersonPage />} />
           <Route path="/persons/:nconst" element={<PersonDetailsPage />} />
           <Route path="*" element={<NotFoundPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/user" element={<RequireAuth><ComingSoon title="User" /></RequireAuth>} />
         </Routes>
       </main>
       <footer>

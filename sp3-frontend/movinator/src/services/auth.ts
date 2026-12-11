@@ -1,13 +1,43 @@
-import type { TokenDto, LoginDto } from '../../../../sp2-backend/src/dto/types.ts';
-import { apiPost, apiDelete } from './api.ts';
-import { tokenStore } from './api.ts';
+import type { TokenDto, LoginDto, NewUserDto, UserDto } from '../../../../sp2-backend/src/dto/types.ts';
+import type { Session } from '../models.ts';
+import { toSession, isExpired } from '../helpers/mappers.ts';
+import { apiDelete, apiPost, tokenStore } from './api.ts';
 
-export async function login(credentials: LoginDto): Promise<TokenDto> {
+const SESSION_KEY = 'session';
+
+/** The saved session, or null if there is none or it has expired. */
+export function loadSession(): Session | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    const session: Session = { ...s, expiresAt: new Date(s.expiresAt) };
+    if (isExpired(session)) { clearSession(); return null; }
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+  tokenStore.clear();
+}
+
+export async function login(credentials: LoginDto): Promise<Session> {
   const token = await apiPost<TokenDto>('/tokens', credentials);
+  const session = toSession(token);
   tokenStore.set(token.token);
-  return token;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
+/** Creates the account, then logs in with the same credentials. */
+export async function signup(data: NewUserDto): Promise<Session> {
+  await apiPost<UserDto>('/users', data);
+  return login({ username: data.username, password: data.password });
 }
 
 export async function logout(): Promise<void> {
-  try { await apiDelete('/tokens/current'); } finally { tokenStore.clear(); }
+  try { await apiDelete('/tokens/current'); } finally { clearSession(); }
 }

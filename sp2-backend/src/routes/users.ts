@@ -2,6 +2,7 @@
 // Operations with rules go through services/users.ts; plain reads call data/ directly.
 
 import { Router } from 'express';
+import { decode } from 'jsonwebtoken';
 import { generateToken } from '../auth/crypto.js';
 import * as userService from '../services/users.js';
 import * as usersData from '../data/users.js';
@@ -15,6 +16,8 @@ import { checkParam, oneOf, paging } from '../middleware/validation.js';
 import { ApiError, validationError } from '../middleware/errors.js';
 import { toUserDto } from '../dto/users.js';
 import { toTitleSummaryDto } from '../dto/titles.js';
+import { userUrl } from '../dto/shared.js';
+import type { TokenDto } from '../dto/types.js';
 
 const router = Router();
 
@@ -77,7 +80,26 @@ router.post('/tokens', async (req, res) => {
     if (userId === undefined) {
         throw new ApiError(401, 'unauthorized', 'Invalid username or password.');
     }
-    res.status(201).json({ token: generateToken(userId) });
+
+    const user = await usersData.find(userId);
+
+    if (!user) {
+        throw new ApiError(401, 'unauthorized', 'Invalid username or password.');
+    }
+
+    const token = generateToken(userId);
+    const { exp } = decode(token) as { exp: number };   
+
+    const body: TokenDto = {
+        token,
+        tokenType: 'Bearer',
+        expiresAt: new Date(exp * 1000).toISOString(),
+        user: {
+            url: userUrl(BASE_URL, userId),
+            username: user.username,
+        },
+    };
+    res.status(201).json(body);
 });
 
 // ---- Logout ----
