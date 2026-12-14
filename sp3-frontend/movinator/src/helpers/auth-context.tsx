@@ -9,6 +9,8 @@ interface AuthValue {
   login: (c: LoginDto) => Promise<void>;
   signup: (d: NewUserDto) => Promise<void>;
   logout: () => Promise<void>;
+  updateUsername: (username: string) => void;
+  forget: () => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -21,7 +23,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoggedIn: session !== null,
     login: async (c) => setSession(await auth.login(c)),
     signup: async (d) => setSession(await auth.signup(d)),
-    logout: async () => { await auth.logout(); setSession(null); },
+    logout: async () => {
+      try { await auth.logout(); } catch { /* logged out on this device anyway */ }
+      setSession(null);
+    },
+    updateUsername: (username) => {
+      if (!session) return;
+      const next = { ...session, username };
+      auth.saveSession(next);
+      setSession(next);
+    },
+    forget: () => { auth.clearSession(); setSession(null); },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -5,18 +5,18 @@ import { apiDelete, apiGet, apiPatch, apiPost, apiPut, withQuery } from './api.t
 
 export const signup = (data: NewUserDto) => apiPost<UserDto>('/users', data);
 
-export const getUser = (userId: number) => apiGet<UserDto>(`/users/${userId}`);
+export const getUser = (userId: string | number) => apiGet<UserDto>(`/users/${userId}`);
 
-export const updateUser = (userId: number, data: UpdateUserDto) =>
+export const updateUser = (userId: string | number, data: UpdateUserDto) =>
   apiPatch<UserDto>(`/users/${userId}`, data);
 
-export const changePassword = (userId: number, data: ChangePasswordDto) =>
+export const changePassword = (userId: string | number, data: ChangePasswordDto) =>
   apiPut<void>(`/users/${userId}/password`, data);
 
-export const deleteUser = (userId: number) => apiDelete(`/users/${userId}`);
+export const deleteUser = (userId: string | number) => apiDelete(`/users/${userId}`);
 
 export function getRecommendations(
-  userId: number,
+  userId: string | number,
   basis: 'bookmarks' | 'ratings',
   url?: string,
 ): Promise<Page<TitleSummaryDto>> {

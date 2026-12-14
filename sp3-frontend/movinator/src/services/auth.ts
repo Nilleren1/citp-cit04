@@ -19,7 +19,7 @@ export function loadSession(): Session | null {
   }
 }
 
-function clearSession() {
+export function clearSession() {
   localStorage.removeItem(SESSION_KEY);
   tokenStore.clear();
 }
@@ -40,4 +40,8 @@ export async function signup(data: NewUserDto): Promise<Session> {
 
 export async function logout(): Promise<void> {
   try { await apiDelete('/tokens/current'); } finally { clearSession(); }
+}
+
+export function saveSession(session: Session) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
