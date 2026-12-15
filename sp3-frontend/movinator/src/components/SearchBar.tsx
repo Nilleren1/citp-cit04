@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { useMatch, useNavigate, useSearchParams } from "react-router";
+import { Button, Form, InputGroup } from "react-bootstrap";
 
 /** The search field in the menu. Searching opens /search?q=… without reloading the page. */
 export default function SearchBar() {
@@ -23,19 +24,33 @@ export default function SearchBar() {
     event.preventDefault();
     const q = query.trim();
     if (q === "") return;
-    navigate(`/search?q=${encodeURIComponent(q)}`);
+    // On the search page, the new search keeps its settings (tab, match, page size).
+    // From any other page it starts fresh.
+    const params = new URLSearchParams(onSearchPage ? searchParams : undefined);
+    params.set("q", q);
+    // A new search starts on page 1, not on page 4 of the old one.
+    params.delete("page");
+    navigate(`/search?${params}`);
   }
 
   return (
-    <form role="search" onSubmit={search}>
-      <input
-        type="search"
-        aria-label="Search titles and people"
-        placeholder="Search…"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      <button type="submit">Search</button>
-    </form>
+    <Form
+      role="search"
+      onSubmit={search}
+      className="flex-grow-1 mx-lg-3 my-2 my-lg-0"
+    >
+      <InputGroup>
+        <Form.Control
+          type="search"
+          aria-label="Search titles and people"
+          placeholder="Search titles and people…"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <Button type="submit" variant="outline-secondary">
+          Search
+        </Button>
+      </InputGroup>
+    </Form>
   );
 }
