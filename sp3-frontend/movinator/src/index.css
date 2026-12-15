@@ -162,3 +162,9 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.card-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
