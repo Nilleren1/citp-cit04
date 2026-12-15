@@ -37,7 +37,7 @@ export default function RatingsPage() {
   // Recommendations are extra: if they fail, the page still works.
   useEffect(() => {
     let ignore = false;
-    getRecommendations(userId, "ratings")
+    getRecommendations(userId, "ratings", 8)
       .then((p) => { if (!ignore) setRecs(p.items); })
       .catch(() => { if (!ignore) setRecs([]); });
     return () => { ignore = true; };
@@ -127,7 +127,9 @@ export default function RatingsPage() {
       {recs.length > 0 && (
         <section>
           <h2>Recommendations</h2>
-          {recs.map((t) => <TitleCard key={t.url} title={t} />)}
+          <div className="card-row">
+            {recs.map((t) => <TitleCard key={t.url} title={t} />)}
+          </div>
         </section>
       )}
     </>

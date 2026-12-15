@@ -18,7 +18,8 @@ export const deleteUser = (userId: string | number) => apiDelete(`/users/${userI
 export function getRecommendations(
   userId: string | number,
   basis: 'bookmarks' | 'ratings',
+  limit: number,
   url?: string,
 ): Promise<Page<TitleSummaryDto>> {
-  return apiGet(url ?? withQuery(`/users/${userId}/recommendations`, { basis }));
+  return apiGet(url ?? withQuery(`/users/${userId}/recommendations`, { basis, limit }));
 }

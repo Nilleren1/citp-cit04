@@ -4,7 +4,7 @@ import type { Page, SearchEntryDto } from "../../../../../sp2-backend/src/dto/ty
 import { Pagination } from "../../components/Pagination/Pagination.tsx";
 import { useAuth } from "../../helpers/auth-context.tsx";
 import { usePaging } from "../../hooks/usePaging.ts";
-import { dayLabel } from "../../helpers/day_label.tsx";
+import { dayLabel } from "../../helpers/format.tsx";
 import { idFromUrl } from "../../helpers/ids.ts";
 import { clearSearchHistory, deleteHistoryEntry, getSearchHistory } from "../../services/search_history.ts";
 
