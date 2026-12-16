@@ -3,7 +3,14 @@ import { useSearchParams } from "react-router";
 import { Tab, Tabs } from "react-bootstrap";
 import MatchSelect from "../components/Search/MatchSelect.tsx";
 import TitleResults from "../components/Search/TitleResults.tsx";
-import { readMatch, readTab, titleSearch } from "../helpers/search-url.ts";
+import PersonResults from "../components/Search/PersonResults.tsx";
+
+import {
+  personSearch,
+  readMatch,
+  readTab,
+  titleSearch,
+} from "../helpers/search-url.ts";
 
 /** Search results for titles and people, one tab at a time. Everything is kept in the url. */
 export default function SearchPage() {
@@ -15,6 +22,7 @@ export default function SearchPage() {
   // The same object until the url changes. A new object on every render would make the
   // results' effect run again, and the API would log the search in the history twice.
   const titles = useMemo(() => titleSearch(searchParams), [searchParams]);
+  const people = useMemo(() => personSearch(searchParams), [searchParams]);
 
   /** Changes url parameters. undefined removes one. A changed list starts on page 1 again. */
   function update(changes: Record<string, string | undefined>) {
@@ -63,9 +71,7 @@ export default function SearchPage() {
           {titles !== null && <TitleResults search={titles} />}
         </Tab>
         <Tab eventKey="people" title="People">
-          <p className="text-secondary">
-            People results come in the next step.
-          </p>
+          {people !== null && <PersonResults search={people} />}
         </Tab>
       </Tabs>
     </>
