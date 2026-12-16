@@ -43,7 +43,7 @@ export default function AppNavbar() {
         <Navbar.Collapse id="main-navbar">
           <Nav>
             {/* end: Discover is only active on "/", not on every url that starts with "/". */}
-            <Nav.Link as={NavLink} to="/titles" end>
+            <Nav.Link as={NavLink} to="/" end>
               Discover
             </Nav.Link>
             <Nav.Link as={NavLink} to="/movies">
