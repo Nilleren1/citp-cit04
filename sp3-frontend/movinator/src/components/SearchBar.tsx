@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { useMatch, useNavigate, useSearchParams } from "react-router";
 import { Button, Form, InputGroup } from "react-bootstrap";
+import { ADVANCED_PARAMS } from "../helpers/search-url.ts";
 
 /** The search field in the menu. Searching opens /search?q=… without reloading the page. */
 export default function SearchBar() {
@@ -30,6 +31,8 @@ export default function SearchBar() {
     params.set("q", q);
     // A new search starts on page 1, not on page 4 of the old one.
     params.delete("page");
+    // The API can't combine q with the advanced fields, so a new search drops them.
+    for (const name of ADVANCED_PARAMS) params.delete(name);
     navigate(`/search?${params}`);
   }
 
