@@ -60,28 +60,47 @@ export default function HistoryPage() {
   }
 
   return (
-    <>
-      <h1>Search history</h1>
-      <p>History is only visible to you.</p>
-      <button onClick={handleClear} disabled={!page || page.items.length === 0}>
-        Clear all history
-      </button>
+    <div className="mx-auto" style={{ maxWidth: 860 }}>
+      <p className="eyebrow mb-1">Your library</p>
+      <div className="d-flex justify-content-between align-items-end mb-1">
+        <h1 className="h2 mb-0">Search history</h1>
+        {page && <small className="text-secondary">{page.items.length} on this page</small>}
+      </div>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <small className="text-secondary">History is only visible to you</small>
+        <button
+          className="btn btn-outline-danger btn-sm"
+          onClick={handleClear}
+          disabled={!page || page.items.length === 0}
+        >
+          Clear all history
+        </button>
+      </div>
 
-      {error && <p role="alert">{error}</p>}
-      {!page && !error && <p role="status">Loading…</p>}
-      {page && page.items.length === 0 && <p>No searches yet.</p>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!page && !error && <div className="spinner-border spinner-border-sm" role="status" />}
+      {page && page.items.length === 0 && <p className="text-secondary">No searches yet.</p>}
 
       {groups.map((group) => (
-        <section key={group.label}>
-          <h2>{group.label}</h2>
-          <ul>
+        <section key={group.label} className="card mb-3">
+          <div className="card-header text-uppercase small text-secondary">{group.label}</div>
+          <ul className="list-group list-group-flush">
             {group.entries.map((entry) => (
-              <li key={entry.url}>
-                <Link to={`/search?q=${encodeURIComponent(entry.query)}`}>{entry.query}</Link>{" "}
-                <time dateTime={entry.createdAt}>
+              <li key={entry.url} className="list-group-item d-flex align-items-center gap-3">
+                <Link
+                  to={`/search?q=${encodeURIComponent(entry.query)}`}
+                  className="flex-grow-1 text-decoration-none text-body"
+                >
+                  {entry.query}
+                </Link>
+                <time className="text-secondary small" dateTime={entry.createdAt}>
                   {new Date(entry.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                </time>{" "}
-                <button onClick={() => handleDelete(entry)} aria-label={`Remove "${entry.query}" from history`}>
+                </time>
+                <button
+                  className="btn btn-sm btn-link text-secondary p-0"
+                  onClick={() => handleDelete(entry)}
+                  aria-label={`Remove "${entry.query}" from history`}
+                >
                   ✕
                 </button>
               </li>
@@ -97,6 +116,6 @@ export default function HistoryPage() {
         onPageChange={setPage}
         onPerPageChange={setPerPage}
       />
-    </>
+    </div>
   );
 }

@@ -38,28 +38,38 @@ function TitleBookmarks({ userId, refresh, onChange, list, heading }: SectionPro
   }
 
   return (
-    <section>
-      <h2>{heading}</h2>
-      {(error ?? actionError) && <p role="alert">{error ?? actionError}</p>}
-      {!page && !error && <p role="status">Loading…</p>}
-      {page?.items.length === 0 && <p>Nothing here yet.</p>}
-      <ul>
+    <section className="card h-100">
+      <div className="card-header section-title">{heading}</div>
+      {(error ?? actionError) && (
+        <div className="alert alert-danger m-3 mb-0 py-2" role="alert">{error ?? actionError}</div>
+      )}
+      {!page && !error && <div className="p-3"><div className="spinner-border spinner-border-sm" role="status" /></div>}
+      {page?.items.length === 0 && <p className="text-secondary p-3 mb-0">Nothing here yet.</p>}
+      <ul className="list-group list-group-flush">
         {page?.items.map((b) => {
           const tconst = idFromUrl(b.title.url);
           return (
-            <li key={b.url}>
-              <Link to={`/titles/${tconst}`}>{b.title.title}</Link>{" "}
-              <small>Added {shortDate(b.createdAt)}</small>{" "}
-              <button onClick={() => run(() => updateTitleBookmark(userId, tconst, { list: other }))}>
-                {other === "watched" ? "Mark as watched" : "Move to watch later"}
-              </button>{" "}
-              <button onClick={() => run(() => removeTitleBookmark(userId, tconst))}>Remove</button>
+            <li key={b.url} className="list-group-item d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <Link to={`/titles/${tconst}`} className="text-decoration-none">{b.title.title}</Link>
+                <div className="small text-secondary">Added {shortDate(b.createdAt)}</div>
+              </div>
+              <div className="d-flex gap-2 flex-shrink-0">
+                <button className="btn btn-sm btn-outline-secondary"
+                  onClick={() => run(() => updateTitleBookmark(userId, tconst, { list: other }))}>
+                  {other === "watched" ? "Mark as watched" : "Move to watch later"}
+                </button>
+                <button className="btn btn-sm btn-outline-danger"
+                  onClick={() => run(() => removeTitleBookmark(userId, tconst))}>Remove</button>
+              </div>
             </li>
           );
         })}
       </ul>
-      <button onClick={goPrev} disabled={!page?.prev}>Previous</button>
-      <button onClick={goNext} disabled={!page?.next}>Next</button>
+      <div className="card-footer d-flex justify-content-between">
+        <button className="btn btn-sm btn-outline-secondary" onClick={goPrev} disabled={!page?.prev}>Previous</button>
+        <button className="btn btn-sm btn-outline-secondary" onClick={goNext} disabled={!page?.next}>Next</button>
+      </div>
     </section>
   );
 }
@@ -81,25 +91,31 @@ function PersonBookmarks({ userId, refresh, onChange }: SectionProps) {
   }
 
   return (
-    <section>
-      <h2>Cast and crew followed</h2>
-      {(error ?? actionError) && <p role="alert">{error ?? actionError}</p>}
-      {!page && !error && <p role="status">Loading…</p>}
-      {page?.items.length === 0 && <p>Nobody here yet.</p>}
-      <ul>
+    <section className="card">
+      <div className="card-header section-title">Cast and crew followed</div>
+      {(error ?? actionError) && (
+        <div className="alert alert-danger m-3 mb-0 py-2" role="alert">{error ?? actionError}</div>
+      )}
+      {!page && !error && <div className="p-3"><div className="spinner-border spinner-border-sm" role="status" /></div>}
+      {page?.items.length === 0 && <p className="text-secondary p-3 mb-0">Nobody here yet.</p>}
+      <ul className="list-group list-group-flush">
         {page?.items.map((b) => {
           const nconst = idFromUrl(b.person.url);
           return (
-            <li key={b.url}>
-              <Link to={`/persons/${nconst}`}>{b.person.name}</Link>{" "}
-              <small>Added {shortDate(b.createdAt)}</small>{" "}
-              <button onClick={() => remove(nconst)}>Remove</button>
+            <li key={b.url} className="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <Link to={`/persons/${nconst}`} className="text-decoration-none">{b.person.name}</Link>
+                <div className="small text-secondary">Added {shortDate(b.createdAt)}</div>
+              </div>
+              <button className="btn btn-sm btn-outline-danger" onClick={() => remove(nconst)}>Remove</button>
             </li>
           );
         })}
       </ul>
-      <button onClick={goPrev} disabled={!page?.prev}>Previous</button>
-      <button onClick={goNext} disabled={!page?.next}>Next</button>
+      <div className="card-footer d-flex justify-content-between">
+        <button className="btn btn-sm btn-outline-secondary" onClick={goPrev} disabled={!page?.prev}>Previous</button>
+        <button className="btn btn-sm btn-outline-secondary" onClick={goNext} disabled={!page?.next}>Next</button>
+      </div>
     </section>
   );
 }
@@ -122,19 +138,25 @@ export default function BookmarksPage() {
   const props = { userId, refresh, onChange: () => setRefresh((n) => n + 1) };
 
   return (
-    <>
-      <h1>Bookmarks</h1>
-      <TitleBookmarks {...props} list="watchlist" heading="Watch later" />
-      <TitleBookmarks {...props} list="watched" heading="Already watched" />
-      <PersonBookmarks {...props} />
+    <div className="mx-auto" style={{ maxWidth: 1040 }}>
+      <p className="eyebrow mb-1">Your library</p>
+      <h1 className="h2 mb-4">Bookmarks</h1>
+
+      <div className="row g-4 mb-4">
+        <div className="col-lg-6"><TitleBookmarks {...props} list="watchlist" heading="Watch later" /></div>
+        <div className="col-lg-6"><TitleBookmarks {...props} list="watched" heading="Already watched" /></div>
+      </div>
+
+      <div className="mb-4"><PersonBookmarks {...props} /></div>
+
       {recs.length > 0 && (
         <section>
-          <h2>Recommendations</h2>
+          <h2 className="section-title mb-3">Recommendations</h2>
           <div className="card-row">
             {recs.map((t) => <TitleCard key={t.url} title={t} />)}
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

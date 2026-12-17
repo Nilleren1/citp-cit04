@@ -1,17 +1,31 @@
+/* Our dark palette on top of Bootstrap's dark theme (data-bs-theme="dark" in index.html). */
+[data-bs-theme="dark"] {
+  --bs-body-bg: #0b0c0e;
+  --bs-body-color: #c9ccd3;
+  --bs-emphasis-color: #f3f4f6;
+  --bs-secondary-bg: #16171d;
+  --bs-tertiary-bg: #16171d;
+  --bs-border-color: #2a2c33;
+  --bs-link-color: #dba44f;
+  --bs-link-color-rgb: 219, 164, 79;
+  --bs-link-hover-color: #e8b866;
+  --bs-link-hover-color-rgb: 232, 184, 102;
+}
+
 /*
- * Bootstrap (imported before this file in main.tsx) sets the fonts, the colours and the dark theme.
- * These are the variable names our own component CSS already uses (Pagination, TitleCard,
- * DetailsPage, BackButton), pointed at Bootstrap's colours so those components follow the theme.
+ * The variable names our own component CSS uses (Pagination, TitleCard, DetailsPage,
+ * BackButton, user pages), pointed at Bootstrap's colours so they follow the theme.
+ * The accent is the gold from the wireframes.
  */
 :root {
   --text: var(--bs-secondary-color);
   --text-h: var(--bs-emphasis-color);
   --bg: var(--bs-body-bg);
   --border: var(--bs-border-color);
-  --code-bg: var(--bs-tertiary-bg);
-  --accent: var(--bs-primary);
-  --accent-bg: rgba(var(--bs-primary-rgb), 0.15);
-  --accent-border: rgba(var(--bs-primary-rgb), 0.5);
+  --code-bg: #1f2028;
+  --accent: #dba44f;
+  --accent-bg: rgba(219, 164, 79, 0.15);
+  --accent-border: rgba(219, 164, 79, 0.5);
   --shadow: var(--bs-box-shadow);
 }
 
@@ -28,6 +42,38 @@ p {
   margin: 0;
 }
 
+/* The gold button from the wireframes. */
+.btn-accent {
+  --bs-btn-color: #1a1305;
+  --bs-btn-bg: #dba44f;
+  --bs-btn-border-color: #dba44f;
+  --bs-btn-hover-color: #1a1305;
+  --bs-btn-hover-bg: #e8b866;
+  --bs-btn-hover-border-color: #e8b866;
+  --bs-btn-disabled-color: #1a1305;
+  --bs-btn-disabled-bg: #dba44f;
+  --bs-btn-disabled-border-color: #dba44f;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.library-nav .nav-link {
+  color: var(--bs-secondary-color);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.library-nav .nav-link.active {
+  color: var(--bs-emphasis-color);
+  border-bottom-color: var(--accent);
+}
+
 /* Cards in a grid, as many columns as fit. Container gives the side space now. */
 .card-grid {
   display: grid;
@@ -39,4 +85,29 @@ p {
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.section-title {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plot-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  min-height: calc(4 * 1.5em);
+}
+
+.title-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }

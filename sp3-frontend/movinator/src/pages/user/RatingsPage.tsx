@@ -74,47 +74,66 @@ export default function RatingsPage() {
   }
 
   return (
-    <>
-      <h1>My ratings</h1>
+    <div className="mx-auto" style={{ maxWidth: 960 }}>
+      <p className="eyebrow mb-1">Your library</p>
+      <h1 className="h2 mb-4">My ratings</h1>
 
-      {error && <p role="alert">{error}</p>}
-      {!page && !error && <p role="status">Loading…</p>}
-      {page && page.items.length === 0 && <p>You have not rated any titles yet.</p>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!page && !error && <div className="spinner-border spinner-border-sm" role="status" />}
+      {page && page.items.length === 0 && (
+        <p className="text-secondary">You have not rated any titles yet.</p>
+      )}
 
-      <ul>
-        {page?.items.map((r) => (
-          <li key={r.url}>
-            <Link to={`/titles/${idFromUrl(r.title.url)}`}>{r.title.title}</Link>
-
-            {editing === r.url ? (
-              <>
-                <label>
-                  Rating
-                  <select value={draftRating} onChange={(e) => setDraftRating(Number(e.target.value))}>
-                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>{n}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Review
-                  <textarea value={draftReview} onChange={(e) => setDraftReview(e.target.value)} />
-                </label>
-                <button onClick={() => saveEdit(r)}>Save</button>
-                <button onClick={() => setEditing(null)}>Cancel</button>
-              </>
-            ) : (
-              <>
-                <span aria-label={`Rated ${r.rating} out of 10`}>★ {r.rating}/10</span>
-                {r.review && <p>{r.review}</p>}
-                <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleDateString()}</time>
-                <button onClick={() => startEdit(r)}>Edit</button>
-                <button onClick={() => handleRemove(r)}>Remove</button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      {page && page.items.length > 0 && (
+        <ul className="list-group mb-3">
+          {page.items.map((r) => (
+            <li key={r.url} className="list-group-item">
+              {editing === r.url ? (
+                <div className="row g-2 align-items-end">
+                  <div className="col-auto">
+                    <label className="form-label small" htmlFor={`rating-${r.url}`}>Rating</label>
+                    <select id={`rating-${r.url}`} className="form-select" value={draftRating}
+                      onChange={(e) => setDraftRating(Number(e.target.value))}>
+                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col">
+                    <label className="form-label small" htmlFor={`review-${r.url}`}>Review</label>
+                    <textarea id={`review-${r.url}`} className="form-control" rows={2}
+                      value={draftReview} onChange={(e) => setDraftReview(e.target.value)} />
+                  </div>
+                  <div className="col-auto d-flex gap-2">
+                    <button className="btn btn-accent" onClick={() => saveEdit(r)}>Save</button>
+                    <button className="btn btn-outline-secondary" onClick={() => setEditing(null)}>Cancel</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="d-flex justify-content-between align-items-start gap-3">
+                  <div>
+                    <Link to={`/titles/${idFromUrl(r.title.url)}`} className="fw-semibold text-decoration-none">
+                      {r.title.title}
+                    </Link>
+                    {r.review && <p className="mb-1 mt-1 small">{r.review}</p>}
+                    <div className="small text-secondary">
+                      Rated <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleDateString()}</time>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center gap-3 flex-shrink-0">
+                    <span className="fs-5" aria-label={`Rated ${r.rating} out of 10`}>
+                      <span style={{ color: "var(--accent)" }}>★</span> {r.rating}
+                      <small className="text-secondary">/10</small>
+                    </span>
+                    <button className="btn btn-sm btn-outline-secondary" onClick={() => startEdit(r)}>Edit</button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => handleRemove(r)}>Remove</button>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <Pagination
         currentPage={currentPage}
@@ -125,13 +144,13 @@ export default function RatingsPage() {
       />
 
       {recs.length > 0 && (
-        <section>
-          <h2>Recommendations</h2>
+        <section className="mt-5">
+          <h2 className="section-title mb-3">Recommendations</h2>
           <div className="card-row">
             {recs.map((t) => <TitleCard key={t.url} title={t} />)}
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

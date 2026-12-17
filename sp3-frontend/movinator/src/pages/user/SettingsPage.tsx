@@ -67,50 +67,69 @@ export default function SettingsPage() {
   }
 
   return (
-    <>
-      <h1>Account settings</h1>
-      <p>Update your username and password, or delete your account.</p>
+    <div className="mx-auto" style={{ maxWidth: 860 }}>
+      <p className="eyebrow mb-1">Your library</p>
+      <h1 className="h2">Account settings</h1>
+      <p className="text-secondary mb-4">Update your username and password, or delete your account.</p>
 
-      <section>
-        <h2>Username</h2>
-        <form onSubmit={saveUsername}>
-          <label>
-            Username
-            <input value={username} onChange={(e) => setUsername(e.target.value)} required autoComplete="username" />
-          </label>
-          <button type="submit" disabled={username.trim() === session!.username}>Save username</button>
-        </form>
-        {nameMsg && <p role={nameMsg.ok ? "status" : "alert"}>{nameMsg.text}</p>}
+      <section className="card mb-4">
+        <div className="card-body">
+          <h2 className="h5">Username</h2>
+          <form onSubmit={saveUsername}>
+            <label htmlFor="username" className="form-label">Username</label>
+            <input id="username" className="form-control mb-3" value={username}
+              onChange={(e) => setUsername(e.target.value)} required autoComplete="username" />
+            <button type="submit" className="btn btn-accent" disabled={username.trim() === session!.username}>
+              Save username
+            </button>
+          </form>
+          {nameMsg && (
+            <div className={`alert alert-${nameMsg.ok ? "success" : "danger"} py-2 mt-3 mb-0`}
+              role={nameMsg.ok ? "status" : "alert"}>{nameMsg.text}</div>
+          )}
+        </div>
       </section>
 
-      <section>
-        <h2>Password</h2>
-        <p>Enter your current password to set a new one.</p>
-        <form onSubmit={savePassword}>
-          <label>
-            Current password
-            <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" />
-          </label>
-          <label>
-            New password
-            <input type="password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={8} autoComplete="new-password" />
-          </label>
-          <label>
-            Confirm new password
-            <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password" />
-          </label>
-          <p>Use at least 8 characters.</p>
-          <button type="submit">Update password</button>
-        </form>
-        {pwMsg && <p role={pwMsg.ok ? "status" : "alert"}>{pwMsg.text}</p>}
+      <section className="card mb-4">
+        <div className="card-body">
+          <h2 className="h5">Password</h2>
+          <p className="text-secondary small">Enter your current password to set a new one.</p>
+          <form onSubmit={savePassword}>
+            <label htmlFor="current" className="form-label">Current password</label>
+            <input id="current" type="password" className="form-control mb-3" value={current}
+              onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" />
+            <div className="row g-3 mb-1">
+              <div className="col-md-6">
+                <label htmlFor="new" className="form-label">New password</label>
+                <input id="new" type="password" className="form-control" value={next}
+                  onChange={(e) => setNext(e.target.value)} required minLength={8} autoComplete="new-password" />
+              </div>
+              <div className="col-md-6">
+                <label htmlFor="confirm" className="form-label">Confirm new password</label>
+                <input id="confirm" type="password" className="form-control" value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password" />
+              </div>
+            </div>
+            <div className="form-text mb-3">Use at least 8 characters.</div>
+            <button type="submit" className="btn btn-accent">Update password</button>
+          </form>
+          {pwMsg && (
+            <div className={`alert alert-${pwMsg.ok ? "success" : "danger"} py-2 mt-3 mb-0`}
+              role={pwMsg.ok ? "status" : "alert"}>{pwMsg.text}</div>
+          )}
+        </div>
       </section>
 
-      <section>
-        <h2>Delete account</h2>
-        <p>Permanently delete your account and all associated data. This cannot be undone.</p>
-        <button onClick={handleDelete}>Delete account</button>
-        {deleteError && <p role="alert">{deleteError}</p>}
+      <section className="card border-danger-subtle mb-4">
+        <div className="card-body">
+          <h2 className="h5">Delete account</h2>
+          <p className="text-secondary small">
+            Permanently delete your account and all associated data. This cannot be undone.
+          </p>
+          <button className="btn btn-outline-danger" onClick={handleDelete}>Delete account</button>
+          {deleteError && <div className="alert alert-danger py-2 mt-3 mb-0" role="alert">{deleteError}</div>}
+        </div>
       </section>
-    </>
+    </div>
   );
 }
