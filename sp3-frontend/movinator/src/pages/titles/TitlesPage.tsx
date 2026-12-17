@@ -8,13 +8,22 @@ import type {
   TitleSummaryDto,
 } from "../../../../../sp2-backend/src/dto/types.ts";
 
+type TitlesPageProps = {
+  /** Only titles of this type, e.g. "movie" or "tvSeries". All types when left out. */
+  type?: string;
+  heading?: string;
+};
+
 /** What a request gave, a page of titles or an error message, and which request it was. */
 type Result =
   | { request: string; page: Page<TitleSummaryDto> }
   | { request: string; error: string };
 
 /** The list of titles, one page at a time. The page and page size are in the url. */
-export default function TitlesPage() {
+export default function TitlesPage({
+  type,
+  heading = "Titles",
+}: TitlesPageProps) {
   const { currentPage, perPage, offset, setPage, setPerPage } = usePaging();
   // Counts "Try again" clicks. The page stays the same then, so it would not run the effect again.
   const [attempt, setAttempt] = useState(0);
@@ -22,7 +31,7 @@ export default function TitlesPage() {
 
   // The request this page needs now. It is loading until the result is for this request,
   // which also covers the browser's back and forward buttons: they change the url, not a state here.
-  const request = `${perPage}/${offset}/${attempt}`;
+  const request = `${type ?? "all"}/${perPage}/${offset}/${attempt}`;
   const loading = result?.request !== request;
   const current = loading ? null : result;
 
@@ -32,7 +41,7 @@ export default function TitlesPage() {
 
     async function load() {
       try {
-        const page = await getTitles({ limit: perPage, offset });
+        const page = await getTitles({ type, limit: perPage, offset });
         if (!ignore) setResult({ request, page });
       } catch (err) {
         if (ignore) return;
@@ -51,11 +60,11 @@ export default function TitlesPage() {
     return () => {
       ignore = true;
     };
-  }, [request, perPage, offset]);
+  }, [request, type, perPage, offset]);
 
   return (
     <>
-      <h1>Titles</h1>
+      <h1>{heading}</h1>
 
       {loading && <p role="status">Loading…</p>}
       {current !== null && "error" in current && (

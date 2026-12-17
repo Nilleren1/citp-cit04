@@ -55,14 +55,18 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
+/** anonymous: send the request without the token, so the API doesn't know who is asking. */
+type RequestOptions = { anonymous?: boolean };
+
 async function request<T>(
   method: string,
   pathOrUrl: string,
   body?: unknown,
+  options: RequestOptions = {},
 ): Promise<T> {
   const url = toUrl(pathOrUrl);
   const headers: Record<string, string> = {};
-  const token = tokenStore.get();
+  const token = options.anonymous ? null : tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -96,7 +100,8 @@ export function idFromUrl(url: string): string {
   return url.split("/").pop() ?? "";
 }
 
-export const apiGet = <T>(path: string) => request<T>("GET", path);
+export const apiGet = <T>(path: string, options?: RequestOptions) =>
+  request<T>("GET", path, undefined, options);
 export const apiPost = <T>(path: string, body?: unknown) =>
   request<T>("POST", path, body);
 export const apiPut = <T>(path: string, body?: unknown) =>

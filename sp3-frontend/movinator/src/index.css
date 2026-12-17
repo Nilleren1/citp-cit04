@@ -1,3 +1,4 @@
+/* Our dark palette on top of Bootstrap's dark theme (data-bs-theme="dark" in index.html). */
 [data-bs-theme="dark"] {
   --bs-body-bg: #0b0c0e;
   --bs-body-color: #c9ccd3;
@@ -11,20 +12,34 @@
   --bs-link-hover-color-rgb: 232, 184, 102;
 }
 
-/* Names your remaining rules (nav, code) still use. */
+/*
+ * The variable names our own component CSS uses (Pagination, TitleCard, DetailsPage,
+ * BackButton, user pages), pointed at Bootstrap's colours so they follow the theme.
+ * The accent is the gold from the wireframes.
+ */
 :root {
-  --accent: #dba44f;
-  --border: var(--bs-border-color);
+  --text: var(--bs-secondary-color);
   --text-h: var(--bs-emphasis-color);
+  --bg: var(--bs-body-bg);
+  --border: var(--bs-border-color);
   --code-bg: #1f2028;
+  --accent: #dba44f;
+  --accent-bg: rgba(219, 164, 79, 0.15);
+  --accent-border: rgba(219, 164, 79, 0.5);
+  --shadow: var(--bs-box-shadow);
 }
 
+/* The page is a column: navbar, main, footer. main grows (flex-grow-1 in App.tsx),
+   so the footer stays at the bottom of short pages. */
 #root {
-  max-width: 1126px;
-  margin: 0 auto;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+}
+
+/* Our components space paragraphs with flex gap, not Bootstrap's 1rem bottom margin. */
+p {
+  margin: 0;
 }
 
 /* The gold button from the wireframes. */
@@ -59,72 +74,11 @@
   border-bottom-color: var(--accent);
 }
 
-/* The main menu: links in a row, the current page in the accent colour. */
-nav[aria-label="Main"] {
-  border-bottom: 1px solid var(--border);
-
-  ul {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
-    margin: 0;
-    padding: 16px;
-    list-style: none;
-  }
-
-  a {
-    color: var(--text-h);
-    text-decoration: none;
-  }
-
-  a.active {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  form[role="search"] {
-    display: flex;
-    gap: 8px;
-  }
-
-  input,
-  button {
-    font: inherit;
-  }
-}
-
-main {
-  flex: 1;
-}
-
-/* Cards in a grid, as many columns as fit. */
+/* Cards in a grid, as many columns as fit. Container gives the side space now. */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 24px;
-  padding: 0 24px;
-}
-
-/* Read by screen readers, but not shown. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-code,
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }
 
 .card-row {
