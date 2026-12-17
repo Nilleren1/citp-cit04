@@ -15,11 +15,31 @@ export const changePassword = (userId: string | number, data: ChangePasswordDto)
 
 export const deleteUser = (userId: string | number) => apiDelete(`/users/${userId}`);
 
+// Recommendations already fetched, by user, basis and limit, so going back to a page
+// does not ask the API again. Emptied when a bookmark or rating changes (see
+// bookmarks.ts and ratings.ts), so the list stays current.
+const recommendationCache = new Map<string, Promise<Page<TitleSummaryDto>>>();
+
+export function clearRecommendations() {
+  recommendationCache.clear();
+}
+
 export function getRecommendations(
   userId: string | number,
   basis: 'bookmarks' | 'ratings',
   limit: number,
   url?: string,
 ): Promise<Page<TitleSummaryDto>> {
-  return apiGet(url ?? withQuery(`/users/${userId}/recommendations`, { basis, limit }));
+  const key = url ?? `${userId}:${basis}:${limit}`;
+  let page = recommendationCache.get(key);
+  if (!page) {
+    const request = apiGet<Page<TitleSummaryDto>>(url ?? withQuery(`/users/${userId}/recommendations`, { basis, limit }));
+    // A failed request is not kept, so the next visit tries again.
+    request.catch(() => {
+      if (recommendationCache.get(key) === request) recommendationCache.delete(key);
+    });
+    recommendationCache.set(key, request);
+    page = request;
+  }
+  return page;
 }

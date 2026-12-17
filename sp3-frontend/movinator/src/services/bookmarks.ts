@@ -3,8 +3,10 @@ import type {
   NewTitleBookmarkDto, UpdateTitleBookmarkDto, NewPersonBookmarkDto,
 } from '../../../../sp2-backend/src/dto/types.ts';
 import { apiDelete, apiGet, apiPost, apiPut, withQuery } from './api';
+import { clearRecommendations } from './users.ts';
 
 // Titles
+// A change to a title bookmark changes the recommendations, so it empties their cache.
 export const getTitleBookmarks = (userId: string | number, list: BookmarkList, limit = 5, url?: string) =>
   apiGet<Page<TitleBookmarkDto>>(url ?? withQuery(`/users/${userId}/title-bookmarks`, { list, limit }));
 
@@ -12,13 +14,13 @@ export const getTitleBookmark = (userId: string | number, tconst: string) =>
   apiGet<TitleBookmarkDto>(`/users/${userId}/title-bookmarks/${tconst}`);
 
 export const addTitleBookmark = (userId: string | number, data: NewTitleBookmarkDto) =>
-  apiPost<TitleBookmarkDto>(`/users/${userId}/title-bookmarks`, data);
+  apiPost<TitleBookmarkDto>(`/users/${userId}/title-bookmarks`, data).finally(clearRecommendations);
 
 export const updateTitleBookmark = (userId: string | number, tconst: string, data: UpdateTitleBookmarkDto) =>
-  apiPut<TitleBookmarkDto>(`/users/${userId}/title-bookmarks/${tconst}`, data);
+  apiPut<TitleBookmarkDto>(`/users/${userId}/title-bookmarks/${tconst}`, data).finally(clearRecommendations);
 
 export const removeTitleBookmark = (userId: string | number, tconst: string) =>
-  apiDelete(`/users/${userId}/title-bookmarks/${tconst}`);
+  apiDelete(`/users/${userId}/title-bookmarks/${tconst}`).finally(clearRecommendations);
 
 // Persons
 export const getPersonBookmarks = (userId: string | number, limit = 5, url?: string) =>
