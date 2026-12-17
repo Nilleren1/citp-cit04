@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
+import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 import { useAuth } from "../../helpers/auth-context.tsx";
 import { errorText } from "../../helpers/errors.ts";
 import { changePassword, deleteUser, updateUser } from "../../services/users.ts";
@@ -35,6 +36,8 @@ export default function SettingsPage() {
   // Delete
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // Whether the "Delete your account?" dialog is open.
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   async function saveUsername(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,7 +81,6 @@ export default function SettingsPage() {
   }
 
   async function handleDelete() {
-    if (!window.confirm("Permanently delete your account and all your data? This cannot be undone.")) return;
     setDeleteError(null);
     setDeleting(true);
     try {
@@ -161,13 +163,24 @@ export default function SettingsPage() {
           <p className="text-secondary small">
             Permanently delete your account and all associated data. This cannot be undone.
           </p>
-          <button className="btn btn-outline-danger" onClick={handleDelete} disabled={deleting}>
+          <button className="btn btn-outline-danger" onClick={() => setConfirmDelete(true)} disabled={deleting}>
             {deleting && <ButtonSpinner />}
             {deleting ? "Deleting…" : "Delete account"}
           </button>
           {deleteError && <div className="alert alert-danger py-2 mt-3 mb-0" role="alert">{deleteError}</div>}
         </div>
       </section>
+
+      <ConfirmDialog
+        show={confirmDelete}
+        title="Delete your account?"
+        confirmLabel="Delete account"
+        onConfirm={handleDelete}
+        onClose={() => setConfirmDelete(false)}
+      >
+        Your account, ratings, reviews, bookmarks and search history will be deleted for good.
+        This cannot be undone.
+      </ConfirmDialog>
     </div>
   );
 }

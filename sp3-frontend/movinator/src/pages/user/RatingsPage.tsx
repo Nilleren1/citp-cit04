@@ -10,6 +10,7 @@ import { deleteRating, getUserRatings, updateRating } from "../../services/ratin
 import { getRecommendations } from "../../services/users.ts";
 import { errorText } from "../../helpers/errors.ts";
 import { ErrorState, Loading } from "../../components/States.tsx";
+import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 
 export default function RatingsPage() {
   const { session } = useAuth();
@@ -25,6 +26,10 @@ export default function RatingsPage() {
   const [draftReview, setDraftReview] = useState("");
   // While a change is saved: the buttons are off, so a second click can't send it twice.
   const [busy, setBusy] = useState(false);
+  // The rating the "Remove your rating?" dialog asks about. It stays set while the dialog
+  // closes, so the dialog's text does not go blank during the fade-out.
+  const [toRemove, setToRemove] = useState<RatingDto | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [recs, setRecs] = useState<TitleSummaryDto[]>([]);
 
@@ -68,8 +73,12 @@ export default function RatingsPage() {
     }
   }
 
+  function askRemove(r: RatingDto) {
+    setToRemove(r);
+    setConfirmOpen(true);
+  }
+
   async function handleRemove(r: RatingDto) {
-    if (!window.confirm(`Remove your rating of "${r.title.title}"?`)) return;
     setError(null);
     setBusy(true);
     try {
@@ -136,7 +145,7 @@ export default function RatingsPage() {
                       <small className="text-secondary">/10</small>
                     </span>
                     <button className="btn btn-sm btn-outline-secondary" onClick={() => startEdit(r)} disabled={busy}>Edit</button>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => handleRemove(r)} disabled={busy}>Remove</button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => askRemove(r)} disabled={busy}>Remove</button>
                   </div>
                 </div>
               )}
@@ -161,6 +170,17 @@ export default function RatingsPage() {
           </div>
         </section>
       )}
+
+      <ConfirmDialog
+        show={confirmOpen}
+        title="Remove your rating?"
+        confirmLabel="Remove rating"
+        onConfirm={() => { if (toRemove) handleRemove(toRemove); }}
+        onClose={() => setConfirmOpen(false)}
+      >
+        Your rating of <strong className="text-body">{toRemove?.title.title}</strong>, and your
+        review if you wrote one, will be deleted.
+      </ConfirmDialog>
     </div>
   );
 }

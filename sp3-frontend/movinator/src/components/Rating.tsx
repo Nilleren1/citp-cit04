@@ -5,6 +5,7 @@ import { useLoginRedirect } from "../hooks/useLoginRedirect.ts";
 import { ApiError, idFromUrl } from "../services/api.ts";
 import { createRating, deleteRating, getUserRating, updateRating } from "../services/ratings.ts";
 import { errorText } from "../helpers/errors.ts";
+import ConfirmDialog from "./ConfirmDialog.tsx";
 
 /**
  * The logged-in user's rating and review of one title. onChange tells the page to reload the other ratings.
@@ -24,6 +25,8 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
   // While a change is saved: the buttons are off, so a second click can't send it twice.
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // Whether the "Remove your rating?" dialog is open.
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
@@ -76,7 +79,6 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
   };
 
   const remove = async () => {
-    if (!window.confirm("Remove your rating of this title?")) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -115,7 +117,9 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
             {rating ? "Update rating" : "Save rating"}
           </button>
           {rating && (
-            <button className="btn btn-outline-danger" onClick={remove} disabled={busy}>Remove rating</button>
+            <button className="btn btn-outline-danger" onClick={() => setConfirmRemove(true)} disabled={busy}>
+              Remove rating
+            </button>
           )}
           {rating && (
             <small className="text-secondary">
@@ -128,6 +132,15 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
                role={message.ok ? "status" : "alert"}>{message.text}</div>
         )}
       </div>
+      <ConfirmDialog
+        show={confirmRemove}
+        title="Remove your rating?"
+        confirmLabel="Remove rating"
+        onConfirm={remove}
+        onClose={() => setConfirmRemove(false)}
+      >
+        Your rating of this title, and your review if you wrote one, will be deleted.
+      </ConfirmDialog>
     </section>
   );
 }

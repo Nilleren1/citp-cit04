@@ -9,6 +9,7 @@ import { idFromUrl } from "../../helpers/ids.ts";
 import { clearSearchHistory, deleteHistoryEntry, getSearchHistory } from "../../services/search_history.ts";
 import { errorText } from "../../helpers/errors.ts";
 import { ErrorState, Loading } from "../../components/States.tsx";
+import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 
 export default function HistoryPage() {
   const { session } = useAuth();
@@ -20,6 +21,8 @@ export default function HistoryPage() {
   const [reload, setReload] = useState(0); // bumped after a delete to fetch again
   // While a delete runs: the buttons are off, so a second click can't send it twice.
   const [busy, setBusy] = useState(false);
+  // Whether the "Clear your search history?" dialog is open.
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -46,7 +49,6 @@ export default function HistoryPage() {
   }
 
   async function handleClear() {
-    if (!window.confirm("Clear your whole search history? This cannot be undone.")) return;
     setBusy(true);
     try {
       await clearSearchHistory(userId);
@@ -79,7 +81,7 @@ export default function HistoryPage() {
         <small className="text-secondary">History is only visible to you</small>
         <button
           className="btn btn-outline-danger btn-sm"
-          onClick={handleClear}
+          onClick={() => setConfirmClear(true)}
           disabled={busy || !page || page.items.length === 0}
         >
           Clear all history
@@ -126,6 +128,16 @@ export default function HistoryPage() {
         onPageChange={setPage}
         onPerPageChange={setPerPage}
       />
+
+      <ConfirmDialog
+        show={confirmClear}
+        title="Clear your search history?"
+        confirmLabel="Clear history"
+        onConfirm={handleClear}
+        onClose={() => setConfirmClear(false)}
+      >
+        Every search you have made will be deleted, not only the ones on this page. This cannot be undone.
+      </ConfirmDialog>
     </div>
   );
 }
