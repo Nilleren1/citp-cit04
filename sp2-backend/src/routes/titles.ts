@@ -142,6 +142,12 @@ titles.get("/suggestions", async (req, res) => {
 });
 titles.all("/suggestions", methodNotAllowed("GET"));
 
+// Get all genres for frontend filter
+titles.get('/genres', async (_req, res) => {
+  const genres = await titleData.listGenres();
+  res.json(genres);
+});
+
 titles.get(
   "/",
   optionalAuthenticate,

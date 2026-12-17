@@ -295,3 +295,13 @@ export async function similar(
   );
   return rows;
 }
+
+export async function listGenres(): Promise<string[]> {
+  const { rows } = await pool.query<{ name: string }>(
+    `SELECT name
+     FROM genre
+     ORDER BY name`
+  );
+
+  return rows.map((row) => row.name);
+}

@@ -48,3 +48,7 @@ export function getSimilarTitles(
 ): Promise<Page<TitleSummaryDto>> {
   return apiGet(url ?? `/titles/${tconst}/similar-titles`);
 }
+
+export function getGenres(): Promise<string[]> {
+  return apiGet("/titles/genres");
+}

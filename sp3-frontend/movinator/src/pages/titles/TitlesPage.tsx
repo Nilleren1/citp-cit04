@@ -74,7 +74,6 @@ return (
     <p className="eyebrow mb-1">Browse</p>
     <h1 className="h2 mb-4">{heading}</h1>
 
-    {/* key: the form starts again from the url when it changes (back button, Clear filters) */}
     <TitleFilters key={`${genre}/${year}/${minRating}/${sort}`} />
 
     {loading && (
