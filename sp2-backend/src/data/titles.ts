@@ -2,7 +2,7 @@
 // its cast (in billing order or by popularity) and similar titles.
 // The search functions are the ones from sp1-database/D_functions.sql.
 
-import { pool } from '../db.js';
+import { pool } from "../db.js";
 
 /** The fields of a title shown in lists (TitlePage items). */
 export interface TitleSummary {
@@ -41,7 +41,7 @@ export interface CastMember {
  *   { title, plot, character, person }  structured_string_search (D4); omitted fields are ignored
  */
 export type TitleSearch =
-  | { q: string; match: 'substring' | 'exact' | 'best' | 'weighted' }
+  | { q: string; match: "substring" | "exact" | "best" | "weighted" }
   | { title?: string; plot?: string; character?: string; person?: string };
 
 /**
@@ -54,7 +54,7 @@ export interface TitleFilters {
   year?: number;
   minRating?: number;
   cast?: string;
-  sort?: 'rating';
+  sort?: "rating";
 }
 
 /**
@@ -75,7 +75,10 @@ const SUMMARY_COLUMNS = `
 
 /** Whether a title with this tconst exists. Used to give a 404 before listing its cast or similar titles. */
 export async function exists(tconst: string): Promise<boolean> {
-  const { rowCount } = await pool.query(`SELECT 1 FROM title WHERE tconst = $1`, [tconst]);
+  const { rowCount } = await pool.query(
+    `SELECT 1 FROM title WHERE tconst = $1`,
+    [tconst],
+  );
   return (rowCount ?? 0) > 0;
 }
 
@@ -101,7 +104,11 @@ export async function find(tconst: string): Promise<Title | undefined> {
 }
 
 /** The titles that match the filters, most voted first, or highest rated first with sort 'rating'. */
-export async function list(f: TitleFilters, limit: number, offset: number): Promise<TitleSummary[]> {
+export async function list(
+  f: TitleFilters,
+  limit: number,
+  offset: number,
+): Promise<TitleSummary[]> {
   const conditions: string[] = [];
   const args: unknown[] = [];
 
@@ -114,24 +121,34 @@ export async function list(f: TitleFilters, limit: number, offset: number): Prom
 
   if (f.type !== undefined) where(f.type, (p) => `t.titletype = ${p}`);
   if (f.genre !== undefined) {
-    where(f.genre, (p) => `EXISTS (SELECT 1 FROM title_genre g
-                                   WHERE g.tconst = t.tconst AND lower(g.genre_name) = lower(${p}))`);
+    where(
+      f.genre,
+      (p) => `EXISTS (SELECT 1 FROM title_genre g
+                                   WHERE g.tconst = t.tconst AND lower(g.genre_name) = lower(${p}))`,
+    );
   }
   if (f.year !== undefined) where(f.year, (p) => `t.startyear = ${p}`);
-  if (f.minRating !== undefined) where(f.minRating, (p) => `t.averagerating >= ${p}`);
+  if (f.minRating !== undefined)
+    where(f.minRating, (p) => `t.averagerating >= ${p}`);
   if (f.cast !== undefined) {
-    where(f.cast, (p) => `EXISTS (SELECT 1 FROM worked_on w WHERE w.tconst = t.tconst AND w.nconst = ${p})`);
+    where(
+      f.cast,
+      (p) =>
+        `EXISTS (SELECT 1 FROM worked_on w WHERE w.tconst = t.tconst AND w.nconst = ${p})`,
+    );
   }
-  if (f.sort === 'rating') where(TOP_RATED_MIN_VOTES, (p) => `t.numvotes >= ${p}`);
+  if (f.sort === "rating")
+    where(TOP_RATED_MIN_VOTES, (p) => `t.numvotes >= ${p}`);
 
-  const order = f.sort === 'rating'
-    ? 't.averagerating DESC, t.numvotes DESC, t.tconst'
-    : 't.numvotes DESC NULLS LAST, t.tconst';
+  const order =
+    f.sort === "rating"
+      ? "t.averagerating DESC, t.numvotes DESC, t.tconst"
+      : "t.numvotes DESC NULLS LAST, t.tconst";
 
   const { rows } = await pool.query<TitleSummary>(
     `SELECT ${SUMMARY_COLUMNS}
      FROM title t
-     ${conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''}
+     ${conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : ""}
      ORDER BY ${order}
      LIMIT $${args.length + 1} OFFSET $${args.length + 2}`,
     [...args, limit, offset],
@@ -144,14 +161,17 @@ export async function list(f: TitleFilters, limit: number, offset: number): Prom
  * When userId is given, the database function logs the search in the user's history.
  */
 export async function search(
-  s: TitleSearch, userId: number | null, limit: number, offset: number,
+  s: TitleSearch,
+  userId: number | null,
+  limit: number,
+  offset: number,
 ): Promise<TitleSummary[]> {
   // WITH ORDINALITY numbers the function's rows (n), so the join with title keeps its ranking.
   let source: string;
   let args: unknown[];
 
-  if ('q' in s) {
-    if (s.match === 'weighted') {
+  if ("q" in s) {
+    if (s.match === "weighted") {
       // weighted_search takes the words as an array, and how many rows to return,
       // so ask for enough to cover this page.
       args = [s.q.split(/\s+/), limit + offset, userId];
@@ -166,7 +186,13 @@ export async function search(
       }[s.match];
     }
   } else {
-    args = [s.title ?? null, s.plot ?? null, s.character ?? null, s.person ?? null, userId];
+    args = [
+      s.title ?? null,
+      s.plot ?? null,
+      s.character ?? null,
+      s.person ?? null,
+      userId,
+    ];
     source = `structured_string_search($1, $2, $3, $4, $5) WITH ORDINALITY AS s(tconst, primarytitle, n)`;
   }
 
@@ -182,7 +208,11 @@ export async function search(
 }
 
 /** The cast and crew of a title, in billing order. */
-export async function cast(tconst: string, limit: number, offset: number): Promise<CastMember[]> {
+export async function cast(
+  tconst: string,
+  limit: number,
+  offset: number,
+): Promise<CastMember[]> {
   const { rows } = await pool.query<CastMember>(
     `SELECT rtrim(w.nconst) AS nconst,
             p.primaryname AS name,
@@ -199,10 +229,34 @@ export async function cast(tconst: string, limit: number, offset: number): Promi
 }
 
 /**
+ * Titles where a word of the title starts with the text, most voted first:
+ * "dark kn" gives The Dark Knight. For suggestions while typing, so nothing is logged.
+ * position() instead of LIKE, so % and _ in the text are plain characters, as in sp1-database.
+ */
+export async function suggest(
+  text: string,
+  limit: number,
+): Promise<TitleSummary[]> {
+  const { rows } = await pool.query<TitleSummary>(
+    `SELECT ${SUMMARY_COLUMNS}
+     FROM title t
+     WHERE position(' ' || lower($1) IN ' ' || lower(t.primarytitle)) > 0
+     ORDER BY t.numvotes DESC NULLS LAST, t.tconst
+     LIMIT $2`,
+    [text, limit],
+  );
+  return rows;
+}
+
+/**
  * The actors of a title, most popular (highest person rating) first, through get_popular_actors (D8).
  * Only actors and actresses, one row each; an actor with several roles has them joined in characters.
  */
-export async function popularCast(tconst: string, limit: number, offset: number): Promise<CastMember[]> {
+export async function popularCast(
+  tconst: string,
+  limit: number,
+  offset: number,
+): Promise<CastMember[]> {
   const { rows } = await pool.query<CastMember>(
     // The function returns no category, so it is taken from the actor's first credit in the title.
     `SELECT s.nconst,
@@ -224,7 +278,11 @@ export async function popularCast(tconst: string, limit: number, offset: number)
 }
 
 /** Titles similar to the given one, most similar first, through get_similar_titles (D9). */
-export async function similar(tconst: string, limit: number, offset: number): Promise<TitleSummary[]> {
+export async function similar(
+  tconst: string,
+  limit: number,
+  offset: number,
+): Promise<TitleSummary[]> {
   const { rows } = await pool.query<TitleSummary>(
     // get_similar_titles takes how many rows to return, so ask for enough to cover this page.
     `SELECT ${SUMMARY_COLUMNS}

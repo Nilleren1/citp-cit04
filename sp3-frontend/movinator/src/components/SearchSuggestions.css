@@ -1,0 +1,4 @@
+/* The suggestions are options, not links, so the pointer has to be asked for. */
+.search-suggestions [role="option"] {
+  cursor: pointer;
+}

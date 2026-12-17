@@ -33,6 +33,12 @@ GET {{host}}/titles?q=batman joker&match=weighted&limit=5
 ### Structured search (structured_string_search)
 GET {{host}}/titles?person=heath ledger&character=joker
 
+### Suggestions while typing: titles where a word starts with q, most voted first
+GET {{host}}/titles/suggestions?q=dark kn
+
+### 400: suggestions without q
+GET {{host}}/titles/suggestions
+
 ### Top-rated movies (sort=rating only counts titles with at least 25,000 votes)
 GET {{host}}/titles?type=movie&sort=rating&limit=10
 
