@@ -128,9 +128,9 @@ code {
 }
 
 .card-row {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 170px);
+  gap: 24px;
 }
 
 .section-title {
