@@ -13,12 +13,21 @@ export default function PersonCard({ person }: PersonCardProps) {
   const nconst = idFromUrl(person.url);
 
   return (
-    <article>
-      <ImageFor nconst={nconst} name={person.name} />
-      <h2>
-        <Link to={`/persons/${nconst}`}>{person.name}</Link>
-      </h2>
-      <p>{person.professions.join(", ")}</p>
+    <article className="card person-card h-100 position-relative overflow-hidden">
+      <div className="person-photo">
+        <ImageFor nconst={nconst} name={person.name} />
+      </div>
+      <div className="card-body p-3">
+        <h2 className="h6 mb-1 title-clamp">
+          {/* stretched-link makes the whole card clickable */}
+          <Link to={`/persons/${nconst}`} className="stretched-link text-reset text-decoration-none">
+            {person.name}
+          </Link>
+        </h2>
+        <p className="small text-secondary mb-0 title-clamp" style={{ minHeight: "3em" }}>
+          {person.professions.length > 0 ? person.professions.join(", ") : "No professions listed"}
+        </p>
+      </div>
     </article>
   );
 }

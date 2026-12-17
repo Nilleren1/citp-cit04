@@ -54,36 +54,49 @@ export default function PersonPage() {
   }, [request, perPage, offset]);
 
   return (
-    <>
-      <h1>Persons</h1>
+    <div className="container-lg px-4 py-4">
+      <p className="eyebrow mb-1">Browse</p>
+      <h1 className="h2 mb-4">People</h1>
 
-      {loading && <p role="status">Loading…</p>}
-      {current !== null && "error" in current && (
-        <>
-          <p role="alert">{current.error}</p>
-          <button onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-        </>
+      {loading && (
+        <div className="spinner-border spinner-border-sm" role="status">
+          <span className="visually-hidden">Loading…</span>
+        </div>
       )}
-      {current !== null &&
-        "page" in current &&
-        (current.page.items.length === 0 ? (
-          // Only from a url past the last page, e.g. a typed ?page=99999.
-          <p>No persons on this page.</p>
-        ) : (
-          current.page.items.map((person) => (
-            <PersonCard key={person.url} person={person} />
-          ))
-        ))}
 
-      <Pagination
-        currentPage={currentPage}
-        perPage={perPage}
-        hasNext={
-          current !== null && "page" in current && current.page.next !== null
-        }
-        onPageChange={setPage}
-        onPerPageChange={setPerPage}
-      />
-    </>
+      {current !== null && "error" in current && (
+        <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+          <span>{current.error}</span>
+          <button className="btn btn-sm btn-outline-danger" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {current !== null && "page" in current && (
+        current.page.items.length === 0 ? (
+          // Only from a url past the last page, e.g. a typed ?page=99999.
+          <p className="text-secondary">No persons on this page.</p>
+        ) : (
+          <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+            {current.page.items.map((person) => (
+              <div className="col" key={person.url}>
+                <PersonCard person={person} />
+              </div>
+            ))}
+          </div>
+        )
+      )}
+
+      <div className="mt-4">
+        <Pagination
+          currentPage={currentPage}
+          perPage={perPage}
+          hasNext={current !== null && "page" in current && current.page.next !== null}
+          onPageChange={setPage}
+          onPerPageChange={setPerPage}
+        />
+      </div>
+    </div>
   );
 }
