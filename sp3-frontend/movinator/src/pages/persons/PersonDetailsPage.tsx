@@ -11,6 +11,9 @@ import type {
   PersonDto,
   TitleSummaryDto,
 } from "../../../../../sp2-backend/src/dto/types.ts";
+import CoStars from "../../components/CoStars.tsx";
+import PersonFollowButton from "../../components/PersonFollowButton.tsx";
+import PersonKeywords from "../../components/PersonKeywords.tsx";
 
 /** What a request gave, the person and their titles or an error, and which request it was. */
 type Result =
@@ -132,6 +135,7 @@ export default function PersonDetailsPage() {
               "No rating"
             )}
           </p>
+          <PersonFollowButton personUrl={person.url} />
         </div>
       </div>
 
@@ -147,6 +151,8 @@ export default function PersonDetailsPage() {
           </div>
         )}
       </section>
+      <CoStars nconst={nconst} />
+      <PersonKeywords nconst={nconst} />
     </article>
   );
 }

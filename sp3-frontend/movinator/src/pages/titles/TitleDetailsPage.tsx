@@ -5,6 +5,10 @@ import BackButton from "../../components/BackButton.tsx";
 import { ApiError, idFromUrl } from "../../services/api.ts";
 import { getTitle } from "../../services/titles.ts";
 import type { TitleDto } from "../../../../../sp2-backend/src/dto/types.ts";
+import SimilarTitles from "../../components/SimilarTitles.tsx";
+import TitleBookmarkButtons from "../../components/TitleBookmarkButtons.tsx";
+import TitleReviews from "../../components/TitleReviews.tsx";
+import YourRating from "../../components/Rating.tsx";
 
 /** What a request gave, the title or an error, and which request it was. */
 type Result =
@@ -37,6 +41,7 @@ export default function TitleDetailsPage() {
   const { tconst = "" } = useParams();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
+  const [ratingsVersion, setRatingsVersion] = useState(0);
 
   // Includes tconst: going from one title to another keeps this component mounted,
   // so without it the old title would stay on screen.
@@ -145,7 +150,11 @@ export default function TitleDetailsPage() {
           {title.plot !== null && (
             <p className="details-plot">{title.plot}</p>
           )}
+          <TitleBookmarkButtons titleUrl={title.url} />
         </div>
+      </div>
+      <div className="details-section">
+        <YourRating titleUrl={title.url} onChange={() => setRatingsVersion((n) => n + 1)} />
       </div>
 
       {/* Only the first 10 credits; the full list is at /titles/:tconst/cast. */}
@@ -174,6 +183,10 @@ export default function TitleDetailsPage() {
           </ul>
         )}
       </section>
+      <div className="row g-4 details-section">
+        <div className="col-lg-6"><TitleReviews tconst={tconst} refresh={ratingsVersion} /></div>
+        <div className="col-lg-6"><SimilarTitles tconst={tconst} /></div>
+      </div>
     </article>
   );
 }
