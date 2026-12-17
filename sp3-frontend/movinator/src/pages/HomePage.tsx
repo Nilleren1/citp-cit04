@@ -9,8 +9,7 @@ import { ApiError } from "../services/api.ts";
 import { addTitleBookmark, getTitleBookmark, removeTitleBookmark, updateTitleBookmark } from "../services/bookmarks.ts";
 import { getTitle, getTitles } from "../services/titles.ts";
 import { getRecommendations } from "../services/users.ts";
-
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+import { errorText } from "../helpers/errors.ts";
 
 /** One slide of the carousel: a title with its details and the bookmark buttons. */
 function FeaturedTitle({ title }: { title: TitleDto }) {

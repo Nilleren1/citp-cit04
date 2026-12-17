@@ -8,8 +8,7 @@ import { usePaging } from "../../hooks/usePaging.ts";
 import { idFromUrl } from "../../helpers/ids.ts";
 import { deleteRating, getUserRatings, updateRating } from "../../services/ratings.ts";
 import { getRecommendations } from "../../services/users.ts";
-
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+import { errorText } from "../../helpers/errors.ts";
 
 export default function RatingsPage() {
   const { session } = useAuth();

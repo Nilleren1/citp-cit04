@@ -40,7 +40,11 @@ async function toApiError(res: Response): Promise<ApiError> {
   const fallback = `The server answered with an error (${res.status}).`;
   try {
     const body = (await res.json()) as Partial<ApiErrorBody>;
-    return new ApiError(res.status, body.message ?? fallback);
+    // A 400 only says "The request is not valid."; what was wrong is in details.
+    const message = body.details?.length
+      ? body.details.map((d) => d.message).join(" ")
+      : body.message;
+    return new ApiError(res.status, message ?? fallback);
   } catch {
     // Not from our API's error handler, e.g. an HTML page from something in between.
     return new ApiError(res.status, fallback);

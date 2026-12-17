@@ -9,8 +9,8 @@ import {
   getPersonBookmarks, getTitleBookmarks, removePersonBookmark, removeTitleBookmark, updateTitleBookmark,
 } from "../../services/bookmarks.ts";
 import { getRecommendations } from "../../services/users.ts";
+import { errorText } from "../../helpers/errors.ts";
 
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 

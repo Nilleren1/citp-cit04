@@ -4,8 +4,7 @@ import { useAuth } from "../helpers/auth-context.tsx";
 import { useLoginRedirect } from "../hooks/useLoginRedirect.ts";
 import { ApiError, idFromUrl } from "../services/api.ts";
 import { createRating, deleteRating, getUserRating, updateRating } from "../services/ratings.ts";
-
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+import { errorText } from "../helpers/errors.ts";
 
 /** The logged-in user's rating and review of one title. onChange tells the page to reload the other ratings. */
 export default function Rating({ titleUrl, onChange }: { titleUrl: string; onChange: () => void }) {

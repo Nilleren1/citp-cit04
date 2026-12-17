@@ -4,8 +4,7 @@ import { useAuth } from "../helpers/auth-context.tsx";
 import { useLoginRedirect } from "../hooks/useLoginRedirect.ts";
 import { ApiError, idFromUrl } from "../services/api.ts";
 import { addTitleBookmark, getTitleBookmark, removeTitleBookmark, updateTitleBookmark } from "../services/bookmarks.ts";
-
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+import { errorText } from "../helpers/errors.ts";
 
 /** Watchlist and watched buttons for one title. Logged-out visitors are sent to the login page. */
 export default function TitleBookmarkButtons({ titleUrl }: { titleUrl: string }) {

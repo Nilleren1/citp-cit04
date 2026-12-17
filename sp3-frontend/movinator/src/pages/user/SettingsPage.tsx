@@ -2,8 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../helpers/auth-context.tsx";
 import { changePassword, deleteUser, updateUser } from "../../services/users.ts";
-
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+import { errorText } from "../../helpers/errors.ts";
 
 export default function SettingsPage() {
   const { session, updateUsername, forget } = useAuth();

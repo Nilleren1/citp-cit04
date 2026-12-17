@@ -3,8 +3,7 @@ import { useAuth } from "../helpers/auth-context.tsx";
 import { useLoginRedirect } from "../hooks/useLoginRedirect.ts";
 import { ApiError, idFromUrl } from "../services/api.ts";
 import { addPersonBookmark, getPersonBookmark, removePersonBookmark } from "../services/bookmarks.ts";
-
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+import { errorText } from "../helpers/errors.ts";
 
 export default function PersonFollowButton({ personUrl }: { personUrl: string }) {
   const { session } = useAuth();
