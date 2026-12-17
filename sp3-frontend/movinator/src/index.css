@@ -53,6 +53,20 @@ p {
   --bs-btn-disabled-color: #1a1305;
   --bs-btn-disabled-bg: #dba44f;
   --bs-btn-disabled-border-color: #dba44f;
+  /* Without these Bootstrap has no value for them: the button had no focus ring for keyboard
+     users, and its background went transparent while it was being clicked. */
+  --bs-btn-active-color: #1a1305;
+  --bs-btn-active-bg: #c9933f;
+  --bs-btn-active-border-color: #c9933f;
+  --bs-btn-focus-shadow-rgb: 219, 164, 79;
+}
+
+/* Fields get the gold focus ring too, instead of Bootstrap's blue. Fields with an error
+   (.is-invalid) keep their red ring: Bootstrap's selector for those is more specific. */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 0.25rem var(--accent-bg);
 }
 
 .eyebrow {

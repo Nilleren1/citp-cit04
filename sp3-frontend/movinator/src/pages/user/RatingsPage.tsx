@@ -9,6 +9,7 @@ import { idFromUrl } from "../../helpers/ids.ts";
 import { deleteRating, getUserRatings, updateRating } from "../../services/ratings.ts";
 import { getRecommendations } from "../../services/users.ts";
 import { errorText } from "../../helpers/errors.ts";
+import { ErrorState, Loading } from "../../components/States.tsx";
 
 export default function RatingsPage() {
   const { session } = useAuth();
@@ -22,6 +23,8 @@ export default function RatingsPage() {
   const [editing, setEditing] = useState<string | null>(null); // url of the rating being edited
   const [draftRating, setDraftRating] = useState(5);
   const [draftReview, setDraftReview] = useState("");
+  // While a change is saved: the buttons are off, so a second click can't send it twice.
+  const [busy, setBusy] = useState(false);
 
   const [recs, setRecs] = useState<TitleSummaryDto[]>([]);
 
@@ -49,6 +52,8 @@ export default function RatingsPage() {
   }
 
   async function saveEdit(r: RatingDto) {
+    setError(null);
+    setBusy(true);
     try {
       await updateRating(userId, idFromUrl(r.title.url), {
         rating: draftRating,
@@ -58,17 +63,23 @@ export default function RatingsPage() {
       setReload((n) => n + 1);
     } catch (err) {
       setError(errorText(err, "Could not save the rating."));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handleRemove(r: RatingDto) {
     if (!window.confirm(`Remove your rating of "${r.title.title}"?`)) return;
+    setError(null);
+    setBusy(true);
     try {
       await deleteRating(userId, idFromUrl(r.title.url));
       if (page?.items.length === 1 && currentPage > 1) setPage(currentPage - 1);
       else setReload((n) => n + 1);
     } catch (err) {
       setError(errorText(err, "Could not remove the rating."));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -77,8 +88,8 @@ export default function RatingsPage() {
       <p className="eyebrow mb-1">Your library</p>
       <h1 className="h2 mb-4">My ratings</h1>
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!page && !error && <div className="spinner-border spinner-border-sm" role="status" />}
+      {error && <ErrorState message={error} />}
+      {!page && !error && <Loading label="Loading your ratings…" />}
       {page && page.items.length === 0 && (
         <p className="text-secondary">You have not rated any titles yet.</p>
       )}
@@ -104,7 +115,7 @@ export default function RatingsPage() {
                       value={draftReview} onChange={(e) => setDraftReview(e.target.value)} />
                   </div>
                   <div className="col-auto d-flex gap-2">
-                    <button className="btn btn-accent" onClick={() => saveEdit(r)}>Save</button>
+                    <button className="btn btn-accent" onClick={() => saveEdit(r)} disabled={busy}>Save</button>
                     <button className="btn btn-outline-secondary" onClick={() => setEditing(null)}>Cancel</button>
                   </div>
                 </div>
@@ -124,8 +135,8 @@ export default function RatingsPage() {
                       <span style={{ color: "var(--accent)" }}>★</span> {r.rating}
                       <small className="text-secondary">/10</small>
                     </span>
-                    <button className="btn btn-sm btn-outline-secondary" onClick={() => startEdit(r)}>Edit</button>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => handleRemove(r)}>Remove</button>
+                    <button className="btn btn-sm btn-outline-secondary" onClick={() => startEdit(r)} disabled={busy}>Edit</button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => handleRemove(r)} disabled={busy}>Remove</button>
                   </div>
                 </div>
               )}

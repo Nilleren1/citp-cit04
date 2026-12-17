@@ -1,0 +1,61 @@
+/* The login and signup pages: the card in the middle, with a soft gold glow behind it. */
+.auth-page {
+  position: relative;
+  /* Its own stacking context, so the glow (z-index -1) stays above the page background. */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 70svh;
+  padding: 1rem 0;
+}
+
+/* The glow: a wide gold ellipse that fades out, behind the card. */
+.auth-page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: min(1000px, 100%);
+  height: 100%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse closest-side,
+    rgba(219, 164, 79, 0.22) 0%,
+    rgba(219, 164, 79, 0.08) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  /* The card colour, a little see-through, so the glow shines through the edges. */
+  background: rgba(22, 23, 29, 0.85);
+  backdrop-filter: blur(6px);
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card {
+    animation: auth-card-in 0.35s ease-out;
+  }
+}
+
+@keyframes auth-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The Show/Hide button is as tall as the floating field next to it, with a fixed width
+   so the field does not change size when the text changes. */
+.auth-reveal {
+  min-width: 4.5rem;
+}

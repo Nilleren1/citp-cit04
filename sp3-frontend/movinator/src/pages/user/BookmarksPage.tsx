@@ -10,6 +10,7 @@ import {
 } from "../../services/bookmarks.ts";
 import { getRecommendations } from "../../services/users.ts";
 import { errorText } from "../../helpers/errors.ts";
+import { ErrorState, Loading } from "../../components/States.tsx";
 
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -24,26 +25,30 @@ function TitleBookmarks({ userId, refresh, onChange, list, heading }: SectionPro
   const load = useCallback((url?: string) => getTitleBookmarks(userId, list, 5, url), [userId, list]);
   const { page, error, goNext, goPrev } = useLinkedPage(load, refresh);
   const [actionError, setActionError] = useState<string | null>(null);
+  const shownError = error ?? actionError;
+  // While a change is saved: the buttons are off, so a second click can't send it twice.
+  const [busy, setBusy] = useState(false);
   const other: BookmarkList = list === "watchlist" ? "watched" : "watchlist";
 
   async function run(action: () => Promise<unknown>) {
     setActionError(null);
+    setBusy(true);
     try {
       await action();
       if (page?.items.length === 1 && page.prev) goPrev(); // the last item on this page is gone
       onChange();
     } catch (err) {
       setActionError(errorText(err, "Could not update the bookmark."));
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <section className="card h-100">
       <div className="card-header section-title">{heading}</div>
-      {(error ?? actionError) && (
-        <div className="alert alert-danger m-3 mb-0 py-2" role="alert">{error ?? actionError}</div>
-      )}
-      {!page && !error && <div className="p-3"><div className="spinner-border spinner-border-sm" role="status" /></div>}
+      {shownError && <ErrorState message={shownError} className="m-3 mb-0 py-2" />}
+      {!page && !error && <div className="px-3 py-1"><Loading /></div>}
       {page?.items.length === 0 && <p className="text-secondary p-3 mb-0">Nothing here yet.</p>}
       <ul className="list-group list-group-flush">
         {page?.items.map((b) => {
@@ -55,11 +60,11 @@ function TitleBookmarks({ userId, refresh, onChange, list, heading }: SectionPro
                 <div className="small text-secondary">Added {shortDate(b.createdAt)}</div>
               </div>
               <div className="d-flex gap-2 flex-shrink-0">
-                <button className="btn btn-sm btn-outline-secondary"
+                <button className="btn btn-sm btn-outline-secondary" disabled={busy}
                   onClick={() => run(() => updateTitleBookmark(userId, tconst, { list: other }))}>
                   {other === "watched" ? "Mark as watched" : "Move to watch later"}
                 </button>
-                <button className="btn btn-sm btn-outline-danger"
+                <button className="btn btn-sm btn-outline-danger" disabled={busy}
                   onClick={() => run(() => removeTitleBookmark(userId, tconst))}>Remove</button>
               </div>
             </li>
@@ -78,25 +83,29 @@ function PersonBookmarks({ userId, refresh, onChange }: SectionProps) {
   const load = useCallback((url?: string) => getPersonBookmarks(userId, 5, url), [userId]);
   const { page, error, goNext, goPrev } = useLinkedPage(load, refresh);
   const [actionError, setActionError] = useState<string | null>(null);
+  const shownError = error ?? actionError;
+  // While a remove runs: the buttons are off, so a second click can't send it twice.
+  const [busy, setBusy] = useState(false);
 
   async function remove(nconst: string) {
     setActionError(null);
+    setBusy(true);
     try {
       await removePersonBookmark(userId, nconst);
       if (page?.items.length === 1 && page.prev) goPrev();
       onChange();
     } catch (err) {
       setActionError(errorText(err, "Could not remove the bookmark."));
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <section className="card">
       <div className="card-header section-title">Cast and crew followed</div>
-      {(error ?? actionError) && (
-        <div className="alert alert-danger m-3 mb-0 py-2" role="alert">{error ?? actionError}</div>
-      )}
-      {!page && !error && <div className="p-3"><div className="spinner-border spinner-border-sm" role="status" /></div>}
+      {shownError && <ErrorState message={shownError} className="m-3 mb-0 py-2" />}
+      {!page && !error && <div className="px-3 py-1"><Loading /></div>}
       {page?.items.length === 0 && <p className="text-secondary p-3 mb-0">Nobody here yet.</p>}
       <ul className="list-group list-group-flush">
         {page?.items.map((b) => {
@@ -107,7 +116,7 @@ function PersonBookmarks({ userId, refresh, onChange }: SectionProps) {
                 <Link to={`/persons/${nconst}`} className="text-decoration-none">{b.person.name}</Link>
                 <div className="small text-secondary">Added {shortDate(b.createdAt)}</div>
               </div>
-              <button className="btn btn-sm btn-outline-danger" onClick={() => remove(nconst)}>Remove</button>
+              <button className="btn btn-sm btn-outline-danger" disabled={busy} onClick={() => remove(nconst)}>Remove</button>
             </li>
           );
         })}

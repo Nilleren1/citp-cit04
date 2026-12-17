@@ -10,6 +10,8 @@ import type {
 import { useSearchParams } from "react-router";
 import TitleFilters from "../../components/TitleFilters.tsx";
 import { readFilters } from "../../helpers/titleFilters.ts";
+import { errorText } from "../../helpers/errors.ts";
+import { ErrorState, Loading } from "../../components/States.tsx";
 
 type TitlesPageProps = {
   /** Only titles of this type, e.g. "movie" or "tvSeries". All types when left out. */
@@ -54,10 +56,7 @@ export default function TitlesPage({
         if (ignore) return;
         setResult({
           request,
-          error:
-            err instanceof Error
-              ? err.message
-              : "Something went wrong loading titles.",
+          error: errorText(err, "Something went wrong loading titles."),
         });
       }
     }
@@ -76,19 +75,10 @@ return (
 
     <TitleFilters key={`${genre}/${year}/${minRating}/${sort}`} />
 
-    {loading && (
-      <div className="spinner-border spinner-border-sm" role="status">
-        <span className="visually-hidden">Loading…</span>
-      </div>
-    )}
+    {loading && <Loading label="Loading titles…" />}
 
     {current !== null && "error" in current && (
-      <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
-        <span>{current.error}</span>
-        <button className="btn btn-sm btn-outline-danger" onClick={() => setAttempt((n) => n + 1)}>
-          Try again
-        </button>
-      </div>
+      <ErrorState message={current.error} onRetry={() => setAttempt((n) => n + 1)} />
     )}
 
     {current !== null && "page" in current && (

@@ -10,6 +10,8 @@ import TitleBookmarkButtons from "../../components/TitleBookmarkButtons.tsx";
 import TitleReviews from "../../components/TitleReviews.tsx";
 import YourRating from "../../components/Rating.tsx";
 import ImageFor from "../../components/ImageFor.tsx";
+import { errorText } from "../../helpers/errors.ts";
+import { Loading, PageMessage } from "../../components/States.tsx";
 
 /** What a request gave, the title or an error, and which request it was. */
 type Result =
@@ -60,11 +62,9 @@ export default function TitleDetailsPage() {
         if (ignore) return;
         setResult({
           request,
-          error:
-            err instanceof Error
-              ? err.message
-              : "Something went wrong loading the title.",
-          notFound: err instanceof ApiError && err.status === 404,
+          error: errorText(err, "Something went wrong loading the title."),
+          // A 400 is an id in the wrong format (e.g. a typo in the url): that can't exist either.
+          notFound: err instanceof ApiError && (err.status === 404 || err.status === 400),
         });
       }
     }
@@ -76,24 +76,34 @@ export default function TitleDetailsPage() {
     };
   }, [request, tconst]);
 
-  if (current === null) return <p role="status">Loading…</p>;
+  if (current === null) return <Loading label="Loading title…" page />;
 
   if ("error" in current) {
     // Trying again will not make the title exist, so this offers a way out instead of a button.
     if (current.notFound) {
       return (
-        <>
-          <h1>Title not found</h1>
-          <p>There is no title with the id {tconst}.</p>
-          <Link to="/titles">Browse titles</Link>
-        </>
+        <PageMessage
+          eyebrow="404"
+          title="Title not found"
+          action={<Link to="/titles" className="btn btn-accent">Browse titles</Link>}
+        >
+          There is no title with the id <code>{tconst}</code>.
+        </PageMessage>
       );
     }
     return (
-      <>
-        <p role="alert">{current.error}</p>
-        <button onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-      </>
+      <PageMessage
+        eyebrow="Something went wrong"
+        title="Could not load the title"
+        alert
+        action={
+          <button type="button" className="btn btn-accent" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        }
+      >
+        {current.error}
+      </PageMessage>
     );
   }
 
