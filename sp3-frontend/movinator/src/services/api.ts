@@ -84,10 +84,11 @@ async function request<T>(
   }
 
   if (!res.ok) throw await toApiError(res);
-  if (res.status === 204) return undefined as T;
 
   try {
-    return (await res.json()) as T;
+    // A 204, or a 201 with only a Location header, has no body.
+    const text = await res.text();
+    return (text === "" ? undefined : JSON.parse(text)) as T;
   } catch (err) {
     throw new Error("The server sent a response that could not be read.", {
       cause: err,

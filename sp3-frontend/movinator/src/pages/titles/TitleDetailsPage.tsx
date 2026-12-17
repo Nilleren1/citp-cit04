@@ -9,6 +9,7 @@ import SimilarTitles from "../../components/SimilarTitles.tsx";
 import TitleBookmarkButtons from "../../components/TitleBookmarkButtons.tsx";
 import TitleReviews from "../../components/TitleReviews.tsx";
 import YourRating from "../../components/Rating.tsx";
+import ImageFor from "../../components/ImageFor.tsx";
 
 /** What a request gave, the title or an error, and which request it was. */
 type Result =
@@ -147,14 +148,15 @@ export default function TitleDetailsPage() {
               "No rating"
             )}
           </p>
-          {title.plot !== null && (
-            <p className="details-plot">{title.plot}</p>
-          )}
+          {title.plot !== null && <p className="details-plot">{title.plot}</p>}
           <TitleBookmarkButtons titleUrl={title.url} />
         </div>
       </div>
       <div className="details-section">
-        <YourRating titleUrl={title.url} onChange={() => setRatingsVersion((n) => n + 1)} />
+        <YourRating
+          titleUrl={title.url}
+          onChange={() => setRatingsVersion((n) => n + 1)}
+        />
       </div>
 
       {/* Only the first 10 credits; the full list is at /titles/:tconst/cast. */}
@@ -165,27 +167,39 @@ export default function TitleDetailsPage() {
         ) : (
           <ul className="details-cast">
             {title.cast.map((member) => (
-              // A person can have several credits in one title, e.g. director and writer.
-              <li key={`${member.url}/${member.workedOn.category}`}>
-                <Link to={`/persons/${idFromUrl(member.url)}`}>
-                  {member.name}
-                </Link>
-                <span>
-                  {/* Categories come as e.g. "archive_footage". */}
-                  <span className="details-category">
-                    {member.workedOn.category.replaceAll("_", " ")}
+              // A person can have several credits in one title, e.g. director and writer,
+              // or two roles in the same category, so the characters are part of the key too.
+              <li
+                key={`${member.url}/${member.workedOn.category}/${member.workedOn.characters.join("/")}`}
+              >
+                <div className="details-cast-photo">
+                  <ImageFor nconst={idFromUrl(member.url)} name={member.name} />
+                </div>
+                <div className="details-cast-text">
+                  <Link to={`/persons/${idFromUrl(member.url)}`}>
+                    {member.name}
+                  </Link>
+                  <span>
+                    {/* Categories come as e.g. "archive_footage". */}
+                    <span className="details-category">
+                      {member.workedOn.category.replaceAll("_", " ")}
+                    </span>
+                    {member.workedOn.characters.length > 0 &&
+                      ` as ${member.workedOn.characters.join(" / ")}`}
                   </span>
-                  {member.workedOn.characters.length > 0 &&
-                    ` as ${member.workedOn.characters.join(" / ")}`}
-                </span>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
       <div className="row g-4 details-section">
-        <div className="col-lg-6"><TitleReviews tconst={tconst} refresh={ratingsVersion} /></div>
-        <div className="col-lg-6"><SimilarTitles tconst={tconst} /></div>
+        <div className="col-lg-6">
+          <TitleReviews tconst={tconst} refresh={ratingsVersion} />
+        </div>
+        <div className="col-lg-6">
+          <SimilarTitles tconst={tconst} />
+        </div>
       </div>
     </article>
   );
