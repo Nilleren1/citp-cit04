@@ -865,9 +865,12 @@ END $$;
 -- Genres and people are weighted 0.5 each by default but can be changed
 -- when calling the function.
 --
--- This function would be too slow to use for having a similar/recommended
--- titles feature on a movie page. For that a table that we load using the
--- calculations in the function could be used.
+-- Candidates are only titles that share at least one person with the
+-- given title. Taking every title that shares a genre made the function
+-- score over 100,000 titles (about 19 s per call), and thousands of
+-- unrelated titles with the same genres all scored 0.5 and crowded out
+-- the real matches. Genres still count in the score; they just don't
+-- pick the candidates on their own.
 --
 -- Similarity measure: for each of genre-set and people-set, this uses
 -- the Jaccard similarity coefficient -- |A ∩ B| / |A ∪ B| -- the
@@ -927,16 +930,6 @@ BEGIN
     ),
 
     candidates AS (
-        SELECT DISTINCT tg.tconst
-        FROM title_genre tg
-        WHERE tg.genre_name IN (
-            SELECT genre_name
-            FROM my_genres
-        )
-        AND tg.tconst <> p_tconst
-
-        UNION
-
         SELECT DISTINCT wo.tconst
         FROM worked_on wo
         WHERE wo.nconst IN (
