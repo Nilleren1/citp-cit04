@@ -57,7 +57,7 @@ GET {{host}}/titles/tt0468569/cast?limit=5&offset=5
 ### Actors only, most popular first (get_popular_actors)
 GET {{host}}/titles/tt0468569/cast?sort=popularity&limit=5
 
-### Similar titles (get_similar_titles, takes a few seconds)
+### Similar titles (get_similar_titles)
 GET {{host}}/titles/tt0468569/similar-titles?limit=5
 
 ### 404: no such title

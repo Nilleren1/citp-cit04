@@ -5,9 +5,11 @@ import SearchSuggestions, {
   type Suggestion,
   type SuggestionGroup,
 } from "./SearchSuggestions.tsx";
+import { useAuth } from "../helpers/auth-context.tsx";
 import { idFromUrl } from "../helpers/ids.ts";
 import { ADVANCED_PARAMS } from "../helpers/search-url.ts";
 import { useSuggestions } from "../hooks/useSuggestions.ts";
+import { addHistoryEntry } from "../services/search_history.ts";
 import {
   getPersonSuggestions,
   getTitleSuggestions,
@@ -20,6 +22,7 @@ import {
  */
 export default function SearchBar() {
   const navigate = useNavigate();
+  const { session } = useAuth();
   const [searchParams] = useSearchParams();
   // What the url searched for: only /search has a search, every other page has none.
   const onSearchPage = useMatch("/search") !== null;
@@ -80,6 +83,11 @@ export default function SearchBar() {
 
   /** Opens the page of a suggestion, and empties the field for the next search. */
   function pick(suggestion: Suggestion) {
+    // Picking a suggestion runs no search, so the API doesn't save it: save its name here.
+    // Not awaited: the page opens straight away, and a failed save isn't worth an error message.
+    if (session) {
+      addHistoryEntry(session.userId, suggestion.label).catch(() => {});
+    }
     setQuery("");
     setActiveId(null);
     navigate(suggestion.to);
