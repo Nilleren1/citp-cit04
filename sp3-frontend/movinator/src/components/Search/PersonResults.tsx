@@ -12,6 +12,7 @@ import type {
   Page,
   PersonSummaryDto,
 } from "../../../../../sp2-backend/src/dto/types.ts";
+import { errorText } from "../../helpers/errors.ts";
 
 /** What a request gave, a page of persons or an error message, and which request it was. */
 type Result =
@@ -42,10 +43,7 @@ export default function PersonResults({ search }: { search: PersonSearch }) {
         if (ignore) return;
         setResult({
           request,
-          error:
-            err instanceof Error
-              ? err.message
-              : "Something went wrong searching people.",
+          error: errorText(err, "Something went wrong searching people."),
         });
       }
     }

@@ -4,6 +4,7 @@ import { useLinkedPage } from "../hooks/useLinkedPage.ts";
 import { idFromUrl } from "../services/api.ts";
 import { getCoPlayers } from "../services/persons.ts";
 import ImageFor from "./ImageFor.tsx";
+import { ErrorState, Loading } from "./States.tsx";
 
 type Sort = "frequency" | "popularity";
 
@@ -13,8 +14,8 @@ function CoStarList({ nconst, sort }: { nconst: string; sort: Sort }) {
 
   return (
     <>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!page && !error && <div className="spinner-border spinner-border-sm" role="status" />}
+      {error && <ErrorState message={error} />}
+      {!page && !error && <Loading />}
       {page?.items.length === 0 && <p className="text-secondary">No co-stars found.</p>}
       <div className="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
         {page?.items.slice(0, 6).map((c) => (

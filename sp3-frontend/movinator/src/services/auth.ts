@@ -35,7 +35,12 @@ export async function login(credentials: LoginDto): Promise<Session> {
 /** Creates the account, then logs in with the same credentials. */
 export async function signup(data: NewUserDto): Promise<Session> {
   await apiPost<UserDto>('/users', data);
-  return login({ username: data.username, password: data.password });
+  try {
+    return await login({ username: data.username, password: data.password });
+  } catch (err) {
+    // Signing up again would now say the username is taken, so say what really happened.
+    throw new Error('Your account was created, but logging in failed. Try logging in.', { cause: err });
+  }
 }
 
 export async function logout(): Promise<void> {

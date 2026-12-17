@@ -4,10 +4,13 @@ import { useAuth } from "../helpers/auth-context.tsx";
 import { useLoginRedirect } from "../hooks/useLoginRedirect.ts";
 import { ApiError, idFromUrl } from "../services/api.ts";
 import { createRating, deleteRating, getUserRating, updateRating } from "../services/ratings.ts";
+import { errorText } from "../helpers/errors.ts";
+import ConfirmDialog from "./ConfirmDialog.tsx";
 
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
-
-/** The logged-in user's rating and review of one title. onChange tells the page to reload the other ratings. */
+/**
+ * The logged-in user's rating and review of one title. onChange tells the page to reload the other ratings.
+ * The details page unmounts it while it loads the next title, so it never has to reset itself.
+ */
 export default function Rating({ titleUrl, onChange }: { titleUrl: string; onChange: () => void }) {
   const { session } = useAuth();
   const goLogin = useLoginRedirect();
@@ -17,14 +20,15 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
   const [rating, setRating] = useState<RatingDto | null>(null);
   const [score, setScore] = useState<number | null>(null);
   const [review, setReview] = useState("");
+  // Until the user's rating is known, Save could create a second rating instead of updating the first.
+  const [loaded, setLoaded] = useState(false);
+  // While a change is saved: the buttons are off, so a second click can't send it twice.
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // Whether the "Remove your rating?" dialog is open.
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
-    setRating(null);
-    setScore(null);
-    setReview("");
-    setMessage(null);
     if (!userId) return;
     let ignore = false;
     getUserRating(userId, tconst)
@@ -35,10 +39,12 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
         setReview(r.review ?? "");
       })
       .catch((err) => {
+        // A 404 means the user has not rated the title.
         if (!ignore && !(err instanceof ApiError && err.status === 404)) {
           setMessage({ ok: false, text: errorText(err, "Could not load your rating.") });
         }
-      });
+      })
+      .finally(() => { if (!ignore) setLoaded(true); });
     return () => { ignore = true; };
   }, [userId, tconst]);
 
@@ -73,7 +79,8 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
   };
 
   const remove = async () => {
-    if (!window.confirm("Remove your rating of this title?")) return;
+    setBusy(true);
+    setMessage(null);
     try {
       await deleteRating(userId, tconst);
       setRating(null);
@@ -83,6 +90,8 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
       onChange();
     } catch (err) {
       setMessage({ ok: false, text: errorText(err, "Could not remove your rating.") });
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -103,11 +112,14 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
         <textarea id="your-review" className="form-control mb-3" rows={3} value={review}
                   onChange={(e) => setReview(e.target.value)} />
         <div className="d-flex flex-wrap align-items-center gap-2">
-          <button className="btn btn-accent" onClick={save} disabled={busy || score === null}>
+          <button className="btn btn-accent" onClick={save} disabled={!loaded || busy || score === null}>
+            {busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
             {rating ? "Update rating" : "Save rating"}
           </button>
           {rating && (
-            <button className="btn btn-outline-danger" onClick={remove}>Remove rating</button>
+            <button className="btn btn-outline-danger" onClick={() => setConfirmRemove(true)} disabled={busy}>
+              Remove rating
+            </button>
           )}
           {rating && (
             <small className="text-secondary">
@@ -120,6 +132,15 @@ export default function Rating({ titleUrl, onChange }: { titleUrl: string; onCha
                role={message.ok ? "status" : "alert"}>{message.text}</div>
         )}
       </div>
+      <ConfirmDialog
+        show={confirmRemove}
+        title="Remove your rating?"
+        confirmLabel="Remove rating"
+        onConfirm={remove}
+        onClose={() => setConfirmRemove(false)}
+      >
+        Your rating of this title, and your review if you wrote one, will be deleted.
+      </ConfirmDialog>
     </section>
   );
 }

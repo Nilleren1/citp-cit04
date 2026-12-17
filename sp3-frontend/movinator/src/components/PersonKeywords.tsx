@@ -5,8 +5,9 @@ import { getPersonWords } from "../services/persons.ts";
 export default function PersonKeywords({ nconst }: { nconst: string }) {
   const [words, setWords] = useState<PersonWordDto[] | null>(null);
 
+  // No reset to null here: the details page shows a spinner while it loads another person,
+  // which unmounts this, so it always starts empty.
   useEffect(() => {
-    setWords(null);
     let ignore = false;
     getPersonWords(nconst)
       .then((p) => { if (!ignore) setWords(p.items); })

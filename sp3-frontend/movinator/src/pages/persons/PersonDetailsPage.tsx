@@ -14,6 +14,8 @@ import type {
 import CoStars from "../../components/CoStars.tsx";
 import PersonFollowButton from "../../components/PersonFollowButton.tsx";
 import PersonKeywords from "../../components/PersonKeywords.tsx";
+import { errorText } from "../../helpers/errors.ts";
+import { Loading, PageMessage } from "../../components/States.tsx";
 
 /** What a request gave, the person and their titles or an error, and which request it was. */
 type Result =
@@ -57,11 +59,9 @@ export default function PersonDetailsPage() {
         if (ignore) return;
         setResult({
           request,
-          error:
-            err instanceof Error
-              ? err.message
-              : "Something went wrong loading the person.",
-          notFound: err instanceof ApiError && err.status === 404,
+          error: errorText(err, "Something went wrong loading the person."),
+          // A 400 is an id in the wrong format (e.g. a typo in the url): that can't exist either.
+          notFound: err instanceof ApiError && (err.status === 404 || err.status === 400),
         });
       }
     }
@@ -73,23 +73,33 @@ export default function PersonDetailsPage() {
     };
   }, [request, nconst]);
 
-  if (current === null) return <p role="status">Loading…</p>;
+  if (current === null) return <Loading label="Loading person…" page />;
 
   if ("error" in current) {
     if (current.notFound) {
       return (
-        <>
-          <h1>Person not found</h1>
-          <p>There is no person with the id {nconst}.</p>
-          <Link to="/persons">Browse people</Link>
-        </>
+        <PageMessage
+          eyebrow="404"
+          title="Person not found"
+          action={<Link to="/persons" className="btn btn-accent">Browse people</Link>}
+        >
+          There is no person with the id <code>{nconst}</code>.
+        </PageMessage>
       );
     }
     return (
-      <>
-        <p role="alert">{current.error}</p>
-        <button onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-      </>
+      <PageMessage
+        eyebrow="Something went wrong"
+        title="Could not load the person"
+        alert
+        action={
+          <button type="button" className="btn btn-accent" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        }
+      >
+        {current.error}
+      </PageMessage>
     );
   }
 

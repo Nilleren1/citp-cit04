@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Page } from "../../../../sp2-backend/src/dto/types.ts";
+import { errorText } from "../helpers/errors.ts";
 
 /** One page of a list at a time, moved with the page's own next and prev urls. */
 export function useLinkedPage<T>(load: (url?: string) => Promise<Page<T>>, refresh: number) {
@@ -12,7 +13,7 @@ export function useLinkedPage<T>(load: (url?: string) => Promise<Page<T>>, refre
     load(url)
       .then((p) => { if (!ignore) { setPage(p); setError(null); } })
       .catch((err) => {
-        if (!ignore) setError(err instanceof Error ? err.message : "Could not load the list.");
+        if (!ignore) setError(errorText(err, "Could not load the list."));
       });
     return () => { ignore = true; };
   }, [load, url, refresh]);

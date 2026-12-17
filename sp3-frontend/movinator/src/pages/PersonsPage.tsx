@@ -7,6 +7,8 @@ import type {
   PersonSummaryDto,
   Page,
 } from "../../../../sp2-backend/src/dto/types.ts";
+import { errorText } from "../helpers/errors.ts";
+import { ErrorState, Loading } from "../components/States.tsx";
 
 /** What a request gave, a page of persons or an error message, and which request it was. */
 type Result =
@@ -38,10 +40,7 @@ export default function PersonPage() {
         if (ignore) return;
         setResult({
           request,
-          error:
-            err instanceof Error
-              ? err.message
-              : "Something went wrong loading persons.",
+          error: errorText(err, "Something went wrong loading persons."),
         });
       }
     }
@@ -58,19 +57,10 @@ export default function PersonPage() {
       <p className="eyebrow mb-1">Browse</p>
       <h1 className="h2 mb-4">People</h1>
 
-      {loading && (
-        <div className="spinner-border spinner-border-sm" role="status">
-          <span className="visually-hidden">Loading…</span>
-        </div>
-      )}
+      {loading && <Loading label="Loading people…" />}
 
       {current !== null && "error" in current && (
-        <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
-          <span>{current.error}</span>
-          <button className="btn btn-sm btn-outline-danger" onClick={() => setAttempt((n) => n + 1)}>
-            Try again
-          </button>
-        </div>
+        <ErrorState message={current.error} onRetry={() => setAttempt((n) => n + 1)} />
       )}
 
       {current !== null && "page" in current && (

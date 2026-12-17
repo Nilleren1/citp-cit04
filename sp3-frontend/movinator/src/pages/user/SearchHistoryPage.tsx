@@ -7,6 +7,9 @@ import { usePaging } from "../../hooks/usePaging.ts";
 import { dayLabel } from "../../helpers/format.tsx";
 import { idFromUrl } from "../../helpers/ids.ts";
 import { clearSearchHistory, deleteHistoryEntry, getSearchHistory } from "../../services/search_history.ts";
+import { errorText } from "../../helpers/errors.ts";
+import { ErrorState, Loading } from "../../components/States.tsx";
+import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 
 export default function HistoryPage() {
   const { session } = useAuth();
@@ -16,37 +19,45 @@ export default function HistoryPage() {
   const [page, setPageData] = useState<Page<SearchEntryDto> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0); // bumped after a delete to fetch again
+  // While a delete runs: the buttons are off, so a second click can't send it twice.
+  const [busy, setBusy] = useState(false);
+  // Whether the "Clear your search history?" dialog is open.
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     let ignore = false;
-    setError(null);
     getSearchHistory(userId, perPage, offset)
-      .then((p) => { if (!ignore) setPageData(p); })
+      .then((p) => { if (!ignore) { setPageData(p); setError(null); } })
       .catch((err) => {
-        if (!ignore) setError(err instanceof Error ? err.message : "Could not load your search history.");
+        if (!ignore) setError(errorText(err, "Could not load your search history."));
       });
     return () => { ignore = true; };
   }, [userId, perPage, offset, reload]);
 
   async function handleDelete(entry: SearchEntryDto) {
+    setBusy(true);
     try {
       await deleteHistoryEntry(userId, idFromUrl(entry.url));
       // If that was the only entry on the page, go back one page.
       if (page?.items.length === 1 && currentPage > 1) setPage(currentPage - 1);
       else setReload((n) => n + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the entry.");
+      setError(errorText(err, "Could not delete the entry."));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handleClear() {
-    if (!window.confirm("Clear your whole search history? This cannot be undone.")) return;
+    setBusy(true);
     try {
       await clearSearchHistory(userId);
       setPage(1);
       setReload((n) => n + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not clear the history.");
+      setError(errorText(err, "Could not clear the history."));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -70,15 +81,15 @@ export default function HistoryPage() {
         <small className="text-secondary">History is only visible to you</small>
         <button
           className="btn btn-outline-danger btn-sm"
-          onClick={handleClear}
-          disabled={!page || page.items.length === 0}
+          onClick={() => setConfirmClear(true)}
+          disabled={busy || !page || page.items.length === 0}
         >
           Clear all history
         </button>
       </div>
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!page && !error && <div className="spinner-border spinner-border-sm" role="status" />}
+      {error && <ErrorState message={error} />}
+      {!page && !error && <Loading label="Loading your history…" />}
       {page && page.items.length === 0 && <p className="text-secondary">No searches yet.</p>}
 
       {groups.map((group) => (
@@ -99,6 +110,7 @@ export default function HistoryPage() {
                 <button
                   className="btn btn-sm btn-link text-secondary p-0"
                   onClick={() => handleDelete(entry)}
+                  disabled={busy}
                   aria-label={`Remove "${entry.query}" from history`}
                 >
                   ✕
@@ -116,6 +128,16 @@ export default function HistoryPage() {
         onPageChange={setPage}
         onPerPageChange={setPerPage}
       />
+
+      <ConfirmDialog
+        show={confirmClear}
+        title="Clear your search history?"
+        confirmLabel="Clear history"
+        onConfirm={handleClear}
+        onClose={() => setConfirmClear(false)}
+      >
+        Every search you have made will be deleted, not only the ones on this page. This cannot be undone.
+      </ConfirmDialog>
     </div>
   );
 }

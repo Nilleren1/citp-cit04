@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useLinkedPage } from "../hooks/useLinkedPage.ts";
 import { getTitleRatings } from "../services/ratings.ts";
+import { ErrorState, Loading } from "./States.tsx";
 
 /** What other users rated this title, with their reviews. */
 export default function TitleReviews({ tconst, refresh }: { tconst: string; refresh: number }) {
@@ -10,8 +11,8 @@ export default function TitleReviews({ tconst, refresh }: { tconst: string; refr
   return (
     <section className="card h-100">
       <div className="card-header section-title">Ratings and reviews</div>
-      {error && <div className="alert alert-danger m-3 mb-0 py-2" role="alert">{error}</div>}
-      {!page && !error && <div className="p-3"><div className="spinner-border spinner-border-sm" role="status" /></div>}
+      {error && <ErrorState message={error} className="m-3 mb-0 py-2" />}
+      {!page && !error && <div className="px-3 py-1"><Loading /></div>}
       {page?.items.length === 0 && <p className="text-secondary p-3 mb-0">No ratings yet. Be the first!</p>}
       <ul className="list-group list-group-flush">
         {page?.items.map((r) => (
