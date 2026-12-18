@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { TitleDto, TitleSummaryDto } from "../../../../sp2-backend/src/dto/types.ts";
+import { RecommendationList, type Basis } from "../components/RecommendationList.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import TitleBookmarkButtons from "../components/TitleBookmarkButtons.tsx";
 import TitleCard from "../components/TitleCard.tsx";
@@ -9,9 +10,6 @@ import { errorText } from "../helpers/errors.ts";
 import { formatRuntime, formatVotes } from "../helpers/format.tsx";
 import { idFromUrl } from "../helpers/ids.ts";
 import { getTitle, getTitles } from "../services/titles.ts";
-import { getRecommendations } from "../services/users.ts";
-
-type Basis = "bookmarks" | "ratings";
 
 /** One slide of the carousel: a title with its details and the bookmark buttons. */
 function FeaturedTitle({ title }: { title: TitleDto }) {
@@ -69,7 +67,7 @@ function FeaturedTitle({ title }: { title: TitleDto }) {
   );
 }
 
-/** Recommendations for the logged-in user. Renders nothing for logged-out visitors. */
+/** Recommendations for the logged-in user, with a switch for what they are based on. Nothing for logged-out visitors. */
 function Recommendations() {
   const { session } = useAuth();
   const [basis, setBasis] = useState<Basis>("bookmarks");
@@ -100,30 +98,6 @@ function Recommendations() {
       {/* The key starts the list over for another basis: a spinner, not the other basis's titles. */}
       <RecommendationList key={`${session.userId}/${basis}`} userId={session.userId} basis={basis} />
     </section>
-  );
-}
-
-function RecommendationList({ userId, basis }: { userId: string; basis: Basis }) {
-  const [titles, setTitles] = useState<TitleSummaryDto[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let ignore = false;
-    getRecommendations(userId, basis, 8)
-      .then((p) => { if (!ignore) setTitles(p.items); })
-      .catch((err) => { if (!ignore) setError(errorText(err, "Could not load recommendations.")); });
-    return () => { ignore = true; };
-  }, [userId, basis]);
-
-  if (error) return <ErrorState message={error} />;
-  if (!titles) return <Loading label="Finding titles for you…" />;
-  if (titles.length === 0) {
-    return <p className="text-secondary">Nothing to recommend yet. Bookmark or rate a few titles and check back.</p>;
-  }
-  return (
-    <div className="card-row">
-      {titles.map((t) => <TitleCard key={t.url} title={t} />)}
-    </div>
   );
 }
 

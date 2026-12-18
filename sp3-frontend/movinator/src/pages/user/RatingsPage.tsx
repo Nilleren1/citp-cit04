@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import type { Page, RatingDto, TitleSummaryDto } from "../../../../../sp2-backend/src/dto/types.ts";
-import { Pagination } from "../../components/Pagination/Pagination.tsx";
-import TitleCard from "../../components/TitleCard.tsx";
-import { useAuth } from "../../helpers/auth-context.tsx";
-import { usePaging } from "../../hooks/usePaging.ts";
-import { idFromUrl } from "../../helpers/ids.ts";
-import { deleteRating, getUserRatings, updateRating } from "../../services/ratings.ts";
-import { getRecommendations } from "../../services/users.ts";
-import { errorText } from "../../helpers/errors.ts";
-import { ErrorState, Loading } from "../../components/States.tsx";
+import type { Page, RatingDto } from "../../../../../sp2-backend/src/dto/types.ts";
 import ConfirmDialog from "../../components/ConfirmDialog.tsx";
+import { Pagination } from "../../components/Pagination/Pagination.tsx";
+import RecommendationSection from "../../components/RecommendationList.tsx";
+import { ErrorState, Loading } from "../../components/States.tsx";
+import { useAuth } from "../../helpers/auth-context.tsx";
+import { errorText } from "../../helpers/errors.ts";
+import { idFromUrl } from "../../helpers/ids.ts";
+import { usePaging } from "../../hooks/usePaging.ts";
+import { deleteRating, getUserRatings, updateRating } from "../../services/ratings.ts";
 
 export default function RatingsPage() {
   const { session } = useAuth();
@@ -20,18 +19,16 @@ export default function RatingsPage() {
   const [page, setPageData] = useState<Page<RatingDto> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  const [busy, setBusy] = useState(false);
 
-  const [editing, setEditing] = useState<string | null>(null); // url of the rating being edited
+  // Editing one rating at a time
+  const [editing, setEditing] = useState<string | null>(null);
   const [draftRating, setDraftRating] = useState(5);
   const [draftReview, setDraftReview] = useState("");
-  // While a change is saved: the buttons are off, so a second click can't send it twice.
-  const [busy, setBusy] = useState(false);
-  // The rating the "Remove your rating?" dialog asks about. It stays set while the dialog
-  // closes, so the dialog's text does not go blank during the fade-out.
+
+  // Removing: asks for confirmation first
   const [toRemove, setToRemove] = useState<RatingDto | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const [recs, setRecs] = useState<TitleSummaryDto[]>([]);
 
   useEffect(() => {
     let ignore = false;
@@ -41,15 +38,6 @@ export default function RatingsPage() {
     return () => { ignore = true; };
   }, [userId, perPage, offset, reload]);
 
-  // Recommendations are extra: if they fail, the page still works.
-  useEffect(() => {
-    let ignore = false;
-    getRecommendations(userId, "ratings", 8)
-      .then((p) => { if (!ignore) setRecs(p.items); })
-      .catch(() => { if (!ignore) setRecs([]); });
-    return () => { ignore = true; };
-  }, [userId, reload]);
-
   function startEdit(r: RatingDto) {
     setEditing(r.url);
     setDraftRating(r.rating);
@@ -57,12 +45,11 @@ export default function RatingsPage() {
   }
 
   async function saveEdit(r: RatingDto) {
-    setError(null);
     setBusy(true);
     try {
       await updateRating(userId, idFromUrl(r.title.url), {
         rating: draftRating,
-        review: draftReview.trim() || null, // null keeps the old review (see the API's UpdateRatingDto)
+        review: draftReview.trim() || null, // null keeps the old review (see UpdateRatingDto)
       });
       setEditing(null);
       setReload((n) => n + 1);
@@ -79,16 +66,17 @@ export default function RatingsPage() {
   }
 
   async function handleRemove(r: RatingDto) {
-    setError(null);
     setBusy(true);
     try {
       await deleteRating(userId, idFromUrl(r.title.url));
+      // If that was the only rating on the page, go back one page.
       if (page?.items.length === 1 && currentPage > 1) setPage(currentPage - 1);
       else setReload((n) => n + 1);
     } catch (err) {
       setError(errorText(err, "Could not remove the rating."));
     } finally {
       setBusy(false);
+      setConfirmOpen(false);
     }
   }
 
@@ -111,8 +99,12 @@ export default function RatingsPage() {
                 <div className="row g-2 align-items-end">
                   <div className="col-auto">
                     <label className="form-label small" htmlFor={`rating-${r.url}`}>Rating</label>
-                    <select id={`rating-${r.url}`} className="form-select" value={draftRating}
-                      onChange={(e) => setDraftRating(Number(e.target.value))}>
+                    <select
+                      id={`rating-${r.url}`}
+                      className="form-select"
+                      value={draftRating}
+                      onChange={(e) => setDraftRating(Number(e.target.value))}
+                    >
                       {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>{n}</option>
                       ))}
@@ -120,8 +112,13 @@ export default function RatingsPage() {
                   </div>
                   <div className="col">
                     <label className="form-label small" htmlFor={`review-${r.url}`}>Review</label>
-                    <textarea id={`review-${r.url}`} className="form-control" rows={2}
-                      value={draftReview} onChange={(e) => setDraftReview(e.target.value)} />
+                    <textarea
+                      id={`review-${r.url}`}
+                      className="form-control"
+                      rows={2}
+                      value={draftReview}
+                      onChange={(e) => setDraftReview(e.target.value)}
+                    />
                   </div>
                   <div className="col-auto d-flex gap-2">
                     <button className="btn btn-accent" onClick={() => saveEdit(r)} disabled={busy}>Save</button>
@@ -144,8 +141,12 @@ export default function RatingsPage() {
                       <span style={{ color: "var(--accent)" }}>★</span> {r.rating}
                       <small className="text-secondary">/10</small>
                     </span>
-                    <button className="btn btn-sm btn-outline-secondary" onClick={() => startEdit(r)} disabled={busy}>Edit</button>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => askRemove(r)} disabled={busy}>Remove</button>
+                    <button className="btn btn-sm btn-outline-secondary" onClick={() => startEdit(r)} disabled={busy}>
+                      Edit
+                    </button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => askRemove(r)} disabled={busy}>
+                      Remove
+                    </button>
                   </div>
                 </div>
               )}
@@ -162,14 +163,7 @@ export default function RatingsPage() {
         onPerPageChange={setPerPage}
       />
 
-      {recs.length > 0 && (
-        <section className="mt-5">
-          <h2 className="section-title mb-3">Recommendations</h2>
-          <div className="card-row">
-            {recs.map((t) => <TitleCard key={t.url} title={t} />)}
-          </div>
-        </section>
-      )}
+      <RecommendationSection userId={userId} basis="ratings" />
 
       <ConfirmDialog
         show={confirmOpen}
