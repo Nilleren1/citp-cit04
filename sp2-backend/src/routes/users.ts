@@ -18,6 +18,7 @@ import { toUserDto } from "../dto/users.js";
 import { toTitleSummaryDto } from "../dto/titles.js";
 import { userUrl } from "../dto/shared.js";
 import type { TokenDto } from "../dto/types.js";
+import { passwordProblem } from "../helpers/passwords.js";
 
 const router = Router();
 
@@ -44,12 +45,11 @@ router.post("/users", async (req, res) => {
     throw validationError("username", "Username is required.");
   }
 
-  if (typeof password !== "string" || password.length < 8) {
-    throw validationError(
-      "password",
-      "Password must contain at least 8 characters.",
-    );
+  if (typeof password !== "string") {
+    throw validationError("password", "Password is required.");
   }
+  const problem = passwordProblem(password);
+  if (problem) throw validationError("password", problem);
 
   const result = await userService.register(username.trim(), password);
 
@@ -158,12 +158,11 @@ router.put("/users/:userId/password", ...owner, async (req, res) => {
     throw validationError("currentPassword", "Current password is required.");
   }
 
-  if (typeof newPassword !== "string" || newPassword.length < 8) {
-    throw validationError(
-      "newPassword",
-      "New password must contain at least 8 characters.",
-    );
+  if (typeof newPassword !== "string") {
+    throw validationError("newPassword", "New password is required.");
   }
+  const problem = passwordProblem(newPassword);
+  if (problem) throw validationError("newPassword", problem);
 
   const result = await userService.changePassword(
     Number(req.params.userId),

@@ -4,9 +4,9 @@ import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 import { useAuth } from "../../helpers/auth-context.tsx";
 import { errorText } from "../../helpers/errors.ts";
 import { changePassword, deleteUser, updateUser } from "../../services/users.ts";
+import { PASSWORD_HINT, passwordProblem } from "../../helpers/passwords.ts";
+import AuthField from "../../components/Auth/AuthField.tsx";
 
-/** The API's rule for passwords. */
-const MIN_PASSWORD = 8;
 /** The database column is varchar(50), and the API does not check it: a longer name gives a 500. */
 const MAX_USERNAME = 50;
 
@@ -58,6 +58,11 @@ export default function SettingsPage() {
   async function savePassword(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setPwMsg(null);
+    const problem = passwordProblem(next);
+    if (problem) {
+      setPwMsg({ ok: false, text: problem });
+      return;
+    }
     if (next !== confirm) {
       setPwMsg({ ok: false, text: "The new passwords do not match." });
       return;
@@ -125,27 +130,41 @@ export default function SettingsPage() {
           <h2 className="h5">Password</h2>
           <p className="text-secondary small">Enter your current password to set a new one.</p>
           <form onSubmit={savePassword}>
-            <label htmlFor="current" className="form-label">Current password</label>
-            <input id="current" type="password" className="form-control mb-3" value={current}
-              onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" />
-            <div className="row g-3 mb-1">
+            <AuthField
+              id="current"
+              label="Current password"
+              type="password"
+              value={current}
+              onChange={setCurrent}
+              autoComplete="current-password"
+            />
+            <div className="row g-3">
               <div className="col-md-6">
-                <label htmlFor="new" className="form-label">New password</label>
-                <input id="new" type="password" className="form-control" value={next}
-                  onChange={(e) => setNext(e.target.value)} required minLength={MIN_PASSWORD}
-                  autoComplete="new-password" aria-describedby="new-hint" />
+                <AuthField
+                  id="new"
+                  label="New password"
+                  type="password"
+                  value={next}
+                  onChange={setNext}
+                  hint={PASSWORD_HINT}
+                  valid={passwordProblem(next) === null}
+                  autoComplete="new-password"
+                />
               </div>
               <div className="col-md-6">
-                <label htmlFor="confirm" className="form-label">Confirm new password</label>
-                <input id="confirm" type="password" className={`form-control${mismatch ? " is-invalid" : ""}`}
-                  value={confirm} onChange={(e) => setConfirm(e.target.value)} required
-                  autoComplete="new-password" aria-invalid={mismatch}
-                  aria-describedby={mismatch ? "confirm-error" : undefined} />
-                {mismatch && <div id="confirm-error" className="invalid-feedback">The new passwords do not match.</div>}
+                <AuthField
+                  id="confirm"
+                  label="Confirm new password"
+                  type="password"
+                  value={confirm}
+                  onChange={setConfirm}
+                  error={mismatch ? "The new passwords do not match." : null}
+                  valid={confirm !== "" && !mismatch}
+                  autoComplete="new-password"
+                />
               </div>
             </div>
-            <div id="new-hint" className="form-text mb-3">Use at least {MIN_PASSWORD} characters.</div>
-            <button type="submit" className="btn btn-accent" disabled={pwBusy || mismatch}>
+            <button type="submit" className="btn btn-accent mt-2" disabled={pwBusy || mismatch}>
               {pwBusy && <ButtonSpinner />}
               {pwBusy ? "Saving…" : "Update password"}
             </button>
