@@ -1,11 +1,11 @@
 import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
+import AuthField from "../../components/Auth/AuthField.tsx";
 import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 import { useAuth } from "../../helpers/auth-context.tsx";
 import { errorText } from "../../helpers/errors.ts";
-import { changePassword, deleteUser, updateUser } from "../../services/users.ts";
 import { PASSWORD_HINT, passwordProblem } from "../../helpers/passwords.ts";
-import AuthField from "../../components/Auth/AuthField.tsx";
+import { changePassword, deleteUser, updateUser } from "../../services/users.ts";
 
 /** The database column is varchar(50), and the API does not check it: a longer name gives a 500. */
 const MAX_USERNAME = 50;
@@ -30,6 +30,11 @@ export default function SettingsPage() {
   const [confirm, setConfirm] = useState("");
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pwBusy, setPwBusy] = useState(false);
+  // The new password shows its error once the visitor has left the field, or after a try to save.
+  const [nextTouched, setNextTouched] = useState(false);
+  const [triedSave, setTriedSave] = useState(false);
+  const nextProblem = passwordProblem(next);
+  const nextError = nextTouched || triedSave ? nextProblem : null;
   // Shown as soon as the second field has text, so a typo shows before saving.
   const mismatch = confirm !== "" && confirm !== next;
 
@@ -58,13 +63,14 @@ export default function SettingsPage() {
   async function savePassword(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setPwMsg(null);
-    const problem = passwordProblem(next);
-    if (problem) {
-      setPwMsg({ ok: false, text: problem });
+    setTriedSave(true);
+    if (nextProblem) {
+      document.getElementById("new")?.focus();
       return;
     }
     if (next !== confirm) {
-      setPwMsg({ ok: false, text: "The new passwords do not match." });
+      // The confirm field shows its own error.
+      document.getElementById("confirm")?.focus();
       return;
     }
     if (next === current) {
@@ -77,6 +83,8 @@ export default function SettingsPage() {
       setCurrent("");
       setNext("");
       setConfirm("");
+      setNextTouched(false);
+      setTriedSave(false);
       setPwMsg({ ok: true, text: "Password updated." });
     } catch (err) {
       setPwMsg({ ok: false, text: errorText(err, "Could not update the password.") });
@@ -129,7 +137,7 @@ export default function SettingsPage() {
         <div className="card-body">
           <h2 className="h5">Password</h2>
           <p className="text-secondary small">Enter your current password to set a new one.</p>
-          <form onSubmit={savePassword}>
+          <form onSubmit={savePassword} noValidate>
             <AuthField
               id="current"
               label="Current password"
@@ -146,8 +154,10 @@ export default function SettingsPage() {
                   type="password"
                   value={next}
                   onChange={setNext}
+                  onBlur={() => setNextTouched(true)}
+                  error={nextError}
                   hint={PASSWORD_HINT}
-                  valid={passwordProblem(next) === null}
+                  valid={next !== "" && nextProblem === null}
                   autoComplete="new-password"
                 />
               </div>
@@ -158,13 +168,13 @@ export default function SettingsPage() {
                   type="password"
                   value={confirm}
                   onChange={setConfirm}
-                  error={mismatch ? "The new passwords do not match." : null}
+                  error={mismatch || (triedSave && confirm === "") ? "The new passwords do not match." : null}
                   valid={confirm !== "" && !mismatch}
                   autoComplete="new-password"
                 />
               </div>
             </div>
-            <button type="submit" className="btn btn-accent mt-2" disabled={pwBusy || mismatch}>
+            <button type="submit" className="btn btn-accent mt-2" disabled={pwBusy}>
               {pwBusy && <ButtonSpinner />}
               {pwBusy ? "Saving…" : "Update password"}
             </button>
