@@ -1,12 +1,12 @@
 import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
+import AuthField from "../../components/Auth/AuthField.tsx";
 import ConfirmDialog from "../../components/ConfirmDialog.tsx";
 import { useAuth } from "../../helpers/auth-context.tsx";
 import { errorText } from "../../helpers/errors.ts";
+import { PASSWORD_HINT, passwordProblem } from "../../helpers/passwords.ts";
 import { changePassword, deleteUser, updateUser } from "../../services/users.ts";
 
-/** The API's rule for passwords. */
-const MIN_PASSWORD = 8;
 /** The database column is varchar(50), and the API does not check it: a longer name gives a 500. */
 const MAX_USERNAME = 50;
 
@@ -30,6 +30,11 @@ export default function SettingsPage() {
   const [confirm, setConfirm] = useState("");
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pwBusy, setPwBusy] = useState(false);
+  // The new password shows its error once the visitor has left the field, or after a try to save.
+  const [nextTouched, setNextTouched] = useState(false);
+  const [triedSave, setTriedSave] = useState(false);
+  const nextProblem = passwordProblem(next);
+  const nextError = nextTouched || triedSave ? nextProblem : null;
   // Shown as soon as the second field has text, so a typo shows before saving.
   const mismatch = confirm !== "" && confirm !== next;
 
@@ -58,8 +63,14 @@ export default function SettingsPage() {
   async function savePassword(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setPwMsg(null);
+    setTriedSave(true);
+    if (nextProblem) {
+      document.getElementById("new")?.focus();
+      return;
+    }
     if (next !== confirm) {
-      setPwMsg({ ok: false, text: "The new passwords do not match." });
+      // The confirm field shows its own error.
+      document.getElementById("confirm")?.focus();
       return;
     }
     if (next === current) {
@@ -72,6 +83,8 @@ export default function SettingsPage() {
       setCurrent("");
       setNext("");
       setConfirm("");
+      setNextTouched(false);
+      setTriedSave(false);
       setPwMsg({ ok: true, text: "Password updated." });
     } catch (err) {
       setPwMsg({ ok: false, text: errorText(err, "Could not update the password.") });
@@ -124,28 +137,44 @@ export default function SettingsPage() {
         <div className="card-body">
           <h2 className="h5">Password</h2>
           <p className="text-secondary small">Enter your current password to set a new one.</p>
-          <form onSubmit={savePassword}>
-            <label htmlFor="current" className="form-label">Current password</label>
-            <input id="current" type="password" className="form-control mb-3" value={current}
-              onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" />
-            <div className="row g-3 mb-1">
+          <form onSubmit={savePassword} noValidate>
+            <AuthField
+              id="current"
+              label="Current password"
+              type="password"
+              value={current}
+              onChange={setCurrent}
+              autoComplete="current-password"
+            />
+            <div className="row g-3">
               <div className="col-md-6">
-                <label htmlFor="new" className="form-label">New password</label>
-                <input id="new" type="password" className="form-control" value={next}
-                  onChange={(e) => setNext(e.target.value)} required minLength={MIN_PASSWORD}
-                  autoComplete="new-password" aria-describedby="new-hint" />
+                <AuthField
+                  id="new"
+                  label="New password"
+                  type="password"
+                  value={next}
+                  onChange={setNext}
+                  onBlur={() => setNextTouched(true)}
+                  error={nextError}
+                  hint={PASSWORD_HINT}
+                  valid={next !== "" && nextProblem === null}
+                  autoComplete="new-password"
+                />
               </div>
               <div className="col-md-6">
-                <label htmlFor="confirm" className="form-label">Confirm new password</label>
-                <input id="confirm" type="password" className={`form-control${mismatch ? " is-invalid" : ""}`}
-                  value={confirm} onChange={(e) => setConfirm(e.target.value)} required
-                  autoComplete="new-password" aria-invalid={mismatch}
-                  aria-describedby={mismatch ? "confirm-error" : undefined} />
-                {mismatch && <div id="confirm-error" className="invalid-feedback">The new passwords do not match.</div>}
+                <AuthField
+                  id="confirm"
+                  label="Confirm new password"
+                  type="password"
+                  value={confirm}
+                  onChange={setConfirm}
+                  error={mismatch || (triedSave && confirm === "") ? "The new passwords do not match." : null}
+                  valid={confirm !== "" && !mismatch}
+                  autoComplete="new-password"
+                />
               </div>
             </div>
-            <div id="new-hint" className="form-text mb-3">Use at least {MIN_PASSWORD} characters.</div>
-            <button type="submit" className="btn btn-accent" disabled={pwBusy || mismatch}>
+            <button type="submit" className="btn btn-accent mt-2" disabled={pwBusy}>
               {pwBusy && <ButtonSpinner />}
               {pwBusy ? "Saving…" : "Update password"}
             </button>

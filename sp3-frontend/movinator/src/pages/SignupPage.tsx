@@ -6,9 +6,8 @@ import { useAuth } from "../helpers/auth-context.tsx";
 import { returnPath } from "../helpers/auth-redirect.ts";
 import { errorText } from "../helpers/errors.ts";
 import { ApiError } from "../services/api.ts";
+import { PASSWORD_HINT, passwordProblem } from "../helpers/passwords.ts";
 
-/** The API's rule for passwords (POST /users). */
-const MIN_PASSWORD = 8;
 /** The database column is varchar(50), and the API does not check it: a longer name gives a 500. */
 const MAX_USERNAME = 50;
 
@@ -40,7 +39,7 @@ export default function SignupPage() {
       name === "" ? "Choose a username."
       : name === takenUsername ? "That username is taken. Try another one."
       : null,
-    password: password.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters.` : null,
+    password: passwordProblem(password),
     confirm:
       confirm === "" ? "Type the password again."
       : confirm !== password ? "The passwords do not match."
@@ -107,7 +106,7 @@ export default function SignupPage() {
           onChange={setPassword}
           onBlur={leave("password")}
           error={shownError("password")}
-          hint={`At least ${MIN_PASSWORD} characters.`}
+          hint={PASSWORD_HINT}
           valid={errors.password === null}
           autoComplete="new-password"
         />
