@@ -5,7 +5,6 @@ import AdvancedSearch from "../components/Search/AdvancedSearch.tsx";
 import MatchSelect from "../components/Search/MatchSelect.tsx";
 import TitleResults from "../components/Search/TitleResults.tsx";
 import PersonResults from "../components/Search/PersonResults.tsx";
-
 import {
   ADVANCED_PARAMS,
   PERSON_FIELDS,
@@ -16,6 +15,7 @@ import {
   readTab,
   titleSearch,
 } from "../helpers/search-url.ts";
+import RelatedWords from "../components/Search/RelatedWords.tsx";
 
 /** Every advanced field set to undefined, so update() removes them all. */
 const NO_ADVANCED = Object.fromEntries(
@@ -103,6 +103,7 @@ export default function SearchPage() {
             <MatchSelect value={match} onChange={(m) => update({ match: m })} />
           )}
           {titles !== null && <TitleResults search={titles} />}
+          {q !== "" && <RelatedWords q={q} />}
         </Tab>
         <Tab eventKey="people" title="People">
           <AdvancedSearch
@@ -113,6 +114,7 @@ export default function SearchPage() {
             onSearch={advancedSearch}
           />
           {people !== null && <PersonResults search={people} />}
+          {q !== "" && <RelatedWords q={q} tab="people" />}
         </Tab>
       </Tabs>
     </>
