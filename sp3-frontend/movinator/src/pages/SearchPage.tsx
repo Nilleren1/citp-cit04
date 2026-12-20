@@ -102,8 +102,8 @@ export default function SearchPage() {
           {q !== "" && (
             <MatchSelect value={match} onChange={(m) => update({ match: m })} />
           )}
-          {q !== "" && <RelatedWords q={q} />}
           {titles !== null && <TitleResults search={titles} />}
+          {q !== "" && <RelatedWords q={q} />}
         </Tab>
         <Tab eventKey="people" title="People">
           <AdvancedSearch
@@ -113,8 +113,8 @@ export default function SearchPage() {
             defaultOpen={q === ""}
             onSearch={advancedSearch}
           />
-          {q !== "" && <RelatedWords q={q} tab="people" />}
           {people !== null && <PersonResults search={people} />}
+          {q !== "" && <RelatedWords q={q} tab="people" />}
         </Tab>
       </Tabs>
     </>

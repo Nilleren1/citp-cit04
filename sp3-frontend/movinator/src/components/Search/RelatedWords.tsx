@@ -5,7 +5,10 @@ import { searchKeywords } from "../../services/extra.ts";
 import { Loading } from "../States.tsx";
 
 // Credit words that appear in almost every search and say nothing about the titles.
-const IGNORED = new Set(["self", "himself", "herself", "themselves", "narrator", "host", "unknown", "uncredited"]);
+const IGNORED = new Set([
+  "self", "himself", "herself", "themselves", "narrator", "host", "unknown", "uncredited",
+  "film", "movie", "story", "new", "one", "two", "episode",
+]);
 
 /** Words that often appear in titles matching q. Clicking one searches for that word. */
 export default function RelatedWords({ q, tab }: { q: string; tab?: "people" }) {
