@@ -113,6 +113,7 @@ export default function SearchPage() {
             defaultOpen={q === ""}
             onSearch={advancedSearch}
           />
+          {q !== "" && <RelatedWords q={q} tab="people" />}
           {people !== null && <PersonResults search={people} />}
         </Tab>
       </Tabs>
